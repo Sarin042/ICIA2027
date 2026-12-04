@@ -1,0 +1,3385 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SDR Passport Online — Road to ICIA 2027</title>
+
+  <!-- Google Fonts: Inter & Noto Sans Thai -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Thai"', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#090e21',
+              900: '#0d142c',
+              800: '#131d3d',
+              700: '#1a254e',
+              600: '#243366',
+              border: '#324482',
+            },
+            gold: {
+              400: '#ffd066',
+              500: '#f6bc49',
+              600: '#e2a32e',
+              darkBg: '#3c3114',
+              darkBorder: '#8b6f23',
+            },
+            emeraldBadge: {
+              bg: '#133d2e',
+              border: '#257d5d',
+              text: '#6ee7b7',
+            },
+          },
+          boxShadow: {
+            card: '0 10px 30px -10px rgba(0, 0, 0, 0.55)',
+            glowGold: '0 0 24px rgba(246, 188, 73, 0.28)',
+            glowBlue: '0 0 24px rgba(79, 134, 247, 0.22)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* พื้นหลังจุดลายสมุดบันทึกโทนน้ำเงินเข้ม */
+    body {
+      background-color: #0d142c;
+      background-image: radial-gradient(rgba(148, 163, 224, 0.14) 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    /* ป้องกัน iOS ซูมอัตโนมัติเวลาแตะช่องกรอกข้อมูล */
+    @media (max-width: 767px) {
+      input, textarea, select {
+        font-size: 16px !important;
+      }
+    }
+
+    /* Safe Area สำหรับมือถือที่มีแถบ Home Indicator */
+    .pb-safe {
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    }
+
+    /* ซ่อน Scrollbar สำหรับแถบแท็บแนวนอน */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* แอนิเมชันลอยตัวนุ่มนวลสำหรับมาสคอตและป๊อปอัป */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .animate-float {
+      animation: floatSlow 3.4s ease-in-out infinite;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(16px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-modal {
+      animation: slideUp 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans antialiased selection:bg-gold-500/30 selection:text-gold-400">
+  <!-- แอปพลิเคชันหลัก -->
+  <div id="app-shell" class="min-h-screen flex flex-col">
+    <!-- Top Sticky Bar -->
+    <header class="sticky top-0 z-40 bg-navy-950/90 backdrop-blur-md border-b border-white/10">
+      <div class="max-w-7xl mx-auto px-3 sm:px-5 lg:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+        <!-- Brand & Sync Status -->
+        <div class="flex items-center justify-between sm:justify-start gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-2xl bg-navy-800 border border-navy-border flex items-center justify-center shrink-0 shadow-inner">
+              <span class="text-lg">🌱</span>
+            </div>
+            <div class="min-w-0">
+              <h1 id="header-brand-title" class="text-sm sm:text-base font-bold text-white tracking-tight truncate">SDR Passport Online</h1>
+              <p id="header-sync-status" class="text-[11px] text-slate-400 truncate">กำลังเชื่อมต่อฐานข้อมูล...</p>
+            </div>
+          </div>
+
+          <!-- ปุ่มสลับภาษา (แสดงบนมือถือฝั่งขวา) -->
+          <div class="flex items-center gap-1.5 sm:hidden">
+            <button onclick="toggleLanguage()" id="lang-btn-mobile" class="min-h-[34px] px-2.5 py-1 rounded-full bg-navy-800 border border-navy-border text-xs font-semibold text-slate-200 hover:border-gold-400 transition">
+              EN
+            </button>
+          </div>
+        </div>
+
+        <!-- Role Switcher Tabs + Language Toggle (Desktop) -->
+        <div class="flex items-center gap-2">
+          <nav class="grid grid-cols-3 flex-1 sm:flex-initial bg-navy-900 border border-white/10 p-1 rounded-2xl gap-1" aria-label="Role Switcher">
+            <button onclick="switchRole('student')" id="role-btn-student" class="min-h-[38px] px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap">
+              นักเรียน
+            </button>
+            <button onclick="switchRole('mentor')" id="role-btn-mentor" class="min-h-[38px] px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap">
+              ผู้รับรอง
+            </button>
+            <button onclick="switchRole('admin')" id="role-btn-admin" class="min-h-[38px] px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap">
+              ผู้ดูแลระบบ
+            </button>
+          </nav>
+
+          <button onclick="toggleLanguage()" id="lang-btn-desktop" class="hidden sm:inline-flex items-center justify-center min-h-[40px] px-3.5 rounded-2xl bg-navy-800 border border-navy-border text-xs font-bold text-slate-200 hover:border-gold-400 hover:text-gold-400 transition">
+            EN
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Content -->
+    <main id="main-content" class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-5 lg:px-6 pt-4 pb-28 lg:pb-12"></main>
+  </div>
+
+  <!-- Floating Mobile Bottom Navigation (เฉพาะโหมดนักเรียนที่ล็อกอินแล้ว) -->
+  <div id="mobile-student-nav" class="hidden fixed bottom-0 left-0 right-0 z-40 px-3 pb-safe pt-2 bg-gradient-to-t from-navy-950 via-navy-950/90 to-transparent lg:hidden pointer-events-none">
+    <div id="mobile-student-nav-inner" class="max-w-md mx-auto bg-navy-800/95 backdrop-blur-md border border-navy-border rounded-3xl p-1.5 grid grid-cols-4 gap-1 shadow-card pointer-events-auto"></div>
+  </div>
+
+  <!-- Global Modal Container -->
+  <div id="modal-root" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4" onclick="handleModalBackdropClick(event)">
+    <div id="modal-card" class="animate-modal w-full sm:max-w-xl max-h-[90vh] flex flex-col bg-navy-800 border border-navy-border rounded-t-3xl sm:rounded-3xl shadow-card overflow-hidden">
+      <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-white/10 bg-navy-900/70 shrink-0">
+        <div class="min-w-0">
+          <h3 id="modal-title" class="text-base sm:text-lg font-bold text-white truncate"></h3>
+          <p id="modal-subtitle" class="text-xs text-slate-400 truncate hidden"></p>
+        </div>
+        <button onclick="closeModal()" aria-label="ปิดหน้าต่าง" class="w-9 h-9 rounded-full bg-navy-700 hover:bg-navy-600 border border-white/10 text-slate-300 hover:text-white flex items-center justify-center shrink-0 transition">
+          ✕
+        </button>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto flex-1 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- Image Lightbox Modal -->
+  <div id="lightbox-root" class="hidden fixed inset-0 z-[60] bg-black/90 backdrop-blur-md flex flex-col items-center justify-center p-4" onclick="closeLightbox()">
+    <button onclick="closeLightbox()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white text-lg flex items-center justify-center transition">✕</button>
+    <img id="lightbox-img" src="" alt="Preview" class="max-w-full max-h-[82vh] rounded-2xl object-contain shadow-2xl border border-white/15" onclick="event.stopPropagation()" />
+    <p id="lightbox-caption" class="mt-3 text-xs sm:text-sm text-slate-300 text-center max-w-lg"></p>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-20 right-3 sm:right-5 z-[70] flex flex-col gap-2 max-w-xs sm:max-w-sm pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. EMBEDDED PRODUCTION CONFIGURATION (GOOGLE SHEETS & GOOGLE DRIVE)
+    // =========================================================================
+    const DEFAULT_GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz-VKOO7PTyD_iaTaGsw7LQXM3k1l3dqDTRbBwDblSpJELWlw7_PUocJ3Tf7cv_oVDD/exec';
+    const DEFAULT_DRIVE_ROOT_FOLDER_ID = '1p_3kgViCKU3VBiWge9h8nFCcujs84Wwe';
+    const STORAGE_KEY = 'sdr_passport_prod_v3';
+
+    // =========================================================================
+    // 2. TRANSLATIONS (TH / EN)
+    // =========================================================================
+    const I18N = {
+      th: {
+        roleStudent: 'นักเรียน',
+        roleMentor: 'ผู้รับรอง',
+        roleAdmin: 'ผู้ดูแลระบบ',
+        tabMap: 'แผนที่',
+        tabJournal: 'บันทึก',
+        tabPortfolio: 'แฟ้ม',
+        tabProfile: 'ฉัน',
+        stampsTitle: 'ตราประทับของฉัน',
+        ofText: 'จาก',
+        stampsRemaining: (rem, total) => `อีก ${rem} ตราก็ถึงเส้นชัย ครบ ${total} ตรา = SDR ฉบับสมบูรณ์`,
+        stampsCompleted: '🎉 ยินดีด้วย! คุณสะสมครบทุกตราเป็น SDR ฉบับสมบูรณ์แล้ว',
+        continueHeader: 'ทำต่อจากตรงนี้',
+        continueBtn: 'เขียนต่อ',
+        journeyMap: 'แผนที่การเดินทาง',
+        tapToOpen: 'แตะด่านเพื่อเปิด',
+        passedLabel: 'ผ่าน',
+        gotStamp: 'ได้ตราแล้ว',
+        pendingBadge: 'รอพี่เลี้ยงรับรอง',
+        lockedBadge: 'ยังไม่เริ่ม',
+        mentorModeLabel: 'โหมดผู้รับรอง',
+        mentorBadge: 'พี่เลี้ยง',
+        teamPrefix: 'ทีม',
+        filterPending: 'รอรับรอง',
+        filterAll: 'ทั้งหมด',
+        peopleUnit: 'คน',
+        searchPlaceholder: 'ค้นหาชื่อ ชื่อเล่น หรือรหัส SDR',
+        logoutBtn: 'ออกจากระบบ',
+        helpBtn: 'ขอความช่วยเหลือ',
+      },
+      en: {
+        roleStudent: 'Student',
+        roleMentor: 'Approver',
+        roleAdmin: 'Admin',
+        tabMap: 'Map',
+        tabJournal: 'Journal',
+        tabPortfolio: 'Portfolio',
+        tabProfile: 'Me',
+        stampsTitle: 'My Stamps',
+        ofText: 'of',
+        stampsRemaining: (rem, total) => `${rem} more stamps to finish! ${total} stamps = Complete SDR`,
+        stampsCompleted: '🎉 Congratulations! You earned all stamps for a Complete SDR!',
+        continueHeader: 'Continue from here',
+        continueBtn: 'Continue',
+        journeyMap: 'Journey Map',
+        tapToOpen: 'Tap a checkpoint',
+        passedLabel: 'Passed',
+        gotStamp: 'Stamped',
+        pendingBadge: 'Pending Review',
+        lockedBadge: 'Not Started',
+        mentorModeLabel: 'Approver Mode',
+        mentorBadge: 'Mentor',
+        teamPrefix: 'Team',
+        filterPending: 'Pending',
+        filterAll: 'All',
+        peopleUnit: 'students',
+        searchPlaceholder: 'Search name, nickname or SDR ID',
+        logoutBtn: 'Sign Out',
+        helpBtn: 'Need Help',
+      },
+    };
+
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.th[key] || key;
+    }
+
+    // =========================================================================
+    // 3. DEFAULT PRODUCTION STATE (NO DEMO DATA)
+    // =========================================================================
+    function createInitialState() {
+      return {
+        role: 'student',       // 'student' | 'mentor' | 'admin'
+        lang: 'th',            // 'th' | 'en'
+        studentTab: 'map',     // 'map' | 'journal' | 'portfolio' | 'profile'
+        adminTab: 'dashboard', // 'dashboard' | 'students' | 'mentors' | 'checkpoints' | 'teams' | 'settings'
+
+        // Auth State (เริ่มต้นที่หน้าล็อกอินเสมอ)
+        studentLoggedIn: false,
+        mentorLoggedIn: false,
+        adminLoggedIn: false,
+
+        activeStudentId: '',
+        activeMentorId: '',
+
+        // Filters & Search
+        mentorFilter: 'pending',
+        mentorSearch: '',
+        adminSearch: '',
+        adminDashboardTeamFilter: 'all',
+        adminDashboardStatusFilter: 'all',
+        adminDashboardSearch: '',
+
+        // System Settings
+        settings: {
+          projectTitle: 'ROAD TO ICIA 2027',
+          brandTitle: 'SDR Passport Online',
+          bannerTh: 'ระบบบันทึกและสะสมตราประทับ SDR Passport',
+          bannerEn: 'SDR Passport Activity & Stamp Tracking System',
+          adminId: 'ADMIN',
+          adminPin: '0000',
+          googleScriptUrl: DEFAULT_GOOGLE_SCRIPT_URL,
+          driveRootFolderId: DEFAULT_DRIVE_ROOT_FOLDER_ID,
+          lastSyncedAt: '',
+        },
+
+        // Core Data (จัดการโดย Admin และซิงก์กับ Google Sheets)
+        teams: [],
+        checkpointTemplates: [
+          { id: 'cp1', phase: 'ก่อนค่าย', title: 'อบรมออนไลน์ ESG', subtitle: 'เรียนรู้พื้นฐานความยั่งยืน', page: 4 },
+          { id: 'cp2', phase: 'ก่อนค่าย', title: 'ใบสมัคร ESG', subtitle: 'ส่งแนวคิดโครงการเบื้องต้น', page: 8 },
+          { id: 'cp3', phase: 'ก่อนค่าย', title: 'เตรียมพร้อมก่อนเดินทาง', subtitle: 'วางเป้าหมายส่วนตัวและทีม', page: 12 },
+          { id: 'cp4', phase: 'ระหว่างค่าย', title: 'บันทึกคืนที่ 1', subtitle: 'วันแห่งแรงบันดาลใจ', page: 15 },
+          { id: 'cp5', phase: 'ระหว่างค่าย', title: 'พัฒนาต้นแบบผลงาน', subtitle: 'ลงมือสร้างและทดสอบแนวคิด', page: 20 },
+          { id: 'cp6', phase: 'หลังค่าย', title: 'สรุปผลและสะท้อนคิด', subtitle: 'ถอดบทเรียนสู่การใช้งานจริง', page: 26 },
+        ],
+        students: [],
+        mentors: [],
+        helpRequests: [],
+        approvalHistory: [],
+      };
+    }
+
+    let state = loadState();
+    let isSyncing = false;
+    let isUploadingDraftImages = false;
+    let draftUploadImages = []; // ชั่วคราวสำหรับหน้าต่างส่งงาน
+
+    // =========================================================================
+    // 4. STORAGE & GOOGLE SHEETS / DRIVE SYNC
+    // =========================================================================
+    // แปลงชนิดข้อมูล ID ทั้งหมดให้เป็น String และรองรับโครงสร้างข้อมูลเก่าจาก Google Sheets
+    function normalizeAppState(target) {
+      if (!target || typeof target !== 'object') return target;
+
+      target.teams = (Array.isArray(target.teams) ? target.teams : []).map(tm => ({
+        ...tm,
+        code: String(tm.code != null ? tm.code : '').trim(),
+        name: String(tm.name || tm.nameTh || tm.code || '').trim(),
+      }));
+
+      if (Array.isArray(target.checkpointTemplates) && target.checkpointTemplates.length > 0) {
+        target.checkpointTemplates = target.checkpointTemplates.map((tpl, idx) => ({
+          ...tpl,
+          id: String(tpl.id != null && tpl.id !== '' ? tpl.id : `cp${idx + 1}`),
+          phase: String(tpl.phase || tpl.phaseTh || 'กิจกรรม'),
+          title: String(tpl.title || tpl.titleTh || `ด่านที่ ${idx + 1}`),
+          subtitle: String(tpl.subtitle || tpl.subtitleTh || ''),
+          page: tpl.page != null ? tpl.page : (idx + 1),
+        }));
+      }
+
+      target.students = (Array.isArray(target.students) ? target.students : []).map(s => ({
+        ...s,
+        id: String(s.id != null ? s.id : '').trim(),
+        pin: normalizePin(s.pin),
+        fullName: String(s.fullName || ''),
+        nickname: String(s.nickname || ''),
+        teamCode: String(s.teamCode || s.team || '').trim(),
+        avatarUrl: String(s.avatarUrl || ''),
+        driveFolderUrl: String(s.driveFolderUrl || ''),
+        checkpoints: (Array.isArray(s.checkpoints) ? s.checkpoints : []).map(c => ({
+          ...c,
+          templateId: String(c.templateId != null ? c.templateId : (c.id != null ? c.id : '')),
+          status: c.status || 'locked',
+          note: String(c.note != null ? c.note : (c.text || '')),
+          images: Array.isArray(c.images) ? c.images : [],
+        })),
+      }));
+
+      target.mentors = (Array.isArray(target.mentors) ? target.mentors : []).map(m => ({
+        ...m,
+        id: String(m.id != null ? m.id : '').trim(),
+        pin: normalizePin(m.pin),
+        nameTh: String(m.nameTh || m.name || m.id || ''),
+        nickname: String(m.nickname || m.nameTh || m.name || m.id || ''),
+        teams: Array.isArray(m.teams) ? m.teams.map(tc => String(tc).trim()).filter(Boolean) : [],
+        avatarUrl: String(m.avatarUrl || ''),
+      }));
+
+      target.helpRequests = (Array.isArray(target.helpRequests) ? target.helpRequests : []).map(h => ({
+        ...h,
+        id: String(h.id || ''),
+        studentId: String(h.studentId || ''),
+        teamCode: String(h.teamCode || ''),
+      }));
+
+      target.approvalHistory = Array.isArray(target.approvalHistory) ? target.approvalHistory : [];
+      if (target.activeStudentId != null) target.activeStudentId = String(target.activeStudentId);
+      if (target.activeMentorId != null) target.activeMentorId = String(target.activeMentorId);
+      return target;
+    }
+
+    function loadState() {
+      const base = createInitialState();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return normalizeAppState(base);
+        const parsed = JSON.parse(raw);
+
+        const mergedSettings = {
+          ...base.settings,
+          ...(parsed.settings || {}),
+        };
+
+        // บังคับใช้ URL และ Folder ID ที่ฝังในไฟล์ หากยังเป็นค่าว่างหรือ URL เก่าที่ไม่ใช่ปัจจุบัน
+        if (DEFAULT_GOOGLE_SCRIPT_URL) {
+          mergedSettings.googleScriptUrl = DEFAULT_GOOGLE_SCRIPT_URL;
+        }
+        if (DEFAULT_DRIVE_ROOT_FOLDER_ID && !mergedSettings.driveRootFolderId) {
+          mergedSettings.driveRootFolderId = DEFAULT_DRIVE_ROOT_FOLDER_ID;
+        }
+
+        return normalizeAppState({
+          ...base,
+          ...parsed,
+          settings: mergedSettings,
+          teams: Array.isArray(parsed.teams) ? parsed.teams : base.teams,
+          checkpointTemplates: Array.isArray(parsed.checkpointTemplates) && parsed.checkpointTemplates.length > 0
+            ? parsed.checkpointTemplates
+            : base.checkpointTemplates,
+          students: Array.isArray(parsed.students) ? parsed.students : [],
+          mentors: Array.isArray(parsed.mentors) ? parsed.mentors : [],
+          helpRequests: Array.isArray(parsed.helpRequests) ? parsed.helpRequests : [],
+          approvalHistory: Array.isArray(parsed.approvalHistory) ? parsed.approvalHistory : [],
+        });
+      } catch (err) {
+        console.error('Failed to load local state:', err);
+        return normalizeAppState(base);
+      }
+    }
+
+    function saveLocalOnly() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn('LocalStorage quota warning:', err);
+      }
+    }
+
+    function getSyncPayload() {
+      return {
+        settings: {
+          projectTitle: state.settings.projectTitle,
+          brandTitle: state.settings.brandTitle,
+          bannerTh: state.settings.bannerTh,
+          bannerEn: state.settings.bannerEn,
+          adminId: state.settings.adminId,
+          adminPin: state.settings.adminPin,
+          driveRootFolderId: state.settings.driveRootFolderId,
+        },
+        teams: state.teams,
+        checkpointTemplates: state.checkpointTemplates,
+        students: state.students,
+        mentors: state.mentors,
+        helpRequests: state.helpRequests,
+        approvalHistory: state.approvalHistory,
+      };
+    }
+
+    function persistState(pushRemote = true) {
+      saveLocalOnly();
+      if (pushRemote && state.settings.googleScriptUrl) {
+        pushToGoogleSheet(true);
+      }
+    }
+
+    function updateSyncStatusUI(text, colorClass = 'text-slate-400') {
+      const el = document.getElementById('header-sync-status');
+      if (!el) return;
+      el.textContent = text;
+      el.className = `text-[11px] truncate ${colorClass}`;
+    }
+
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 12000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { ...options, signal: controller.signal });
+        return res;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function syncFromGoogleSheet(silent = true, shouldRender = true) {
+      const url = (state.settings.googleScriptUrl || '').trim();
+      if (!url) {
+        updateSyncStatusUI('โหมดบันทึกในเครื่อง (ยังไม่ได้เชื่อม Sheets)', 'text-amber-300');
+        return false;
+      }
+
+      isSyncing = true;
+      updateSyncStatusUI('⏳ กำลังซิงก์ข้อมูลจาก Google Sheets...', 'text-gold-400');
+
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetchWithTimeout(`${url}${sep}action=getAll&_t=${Date.now()}`, { method: 'GET' }, 10000);
+        const data = await res.json();
+
+        if (data && data.ok && data.payload) {
+          const p = data.payload;
+          if (p.settings) {
+            state.settings = {
+              ...state.settings,
+              ...p.settings,
+              googleScriptUrl: url, // รักษา URL ปัจจุบันไว้เสมอ
+              driveRootFolderId: p.settings.driveRootFolderId || state.settings.driveRootFolderId || DEFAULT_DRIVE_ROOT_FOLDER_ID,
+            };
+          }
+          if (Array.isArray(p.teams)) state.teams = p.teams;
+          if (Array.isArray(p.checkpointTemplates) && p.checkpointTemplates.length > 0) {
+            state.checkpointTemplates = p.checkpointTemplates;
+          }
+          if (Array.isArray(p.students)) state.students = p.students;
+          if (Array.isArray(p.mentors)) state.mentors = p.mentors;
+          if (Array.isArray(p.helpRequests)) state.helpRequests = p.helpRequests;
+          if (Array.isArray(p.approvalHistory)) state.approvalHistory = p.approvalHistory;
+
+          normalizeAppState(state);
+          state.settings.lastSyncedAt = formatTimeNow();
+          saveLocalOnly();
+          updateSyncStatusUI(`☁️ เชื่อมต่อ Google Sheets แล้ว (${state.settings.lastSyncedAt})`, 'text-emeraldBadge-text');
+          if (!silent) showToast('ดึงข้อมูลล่าสุดจาก Google Sheets เรียบร้อยแล้ว', 'success');
+          if (shouldRender) render();
+          return true;
+        } else {
+          updateSyncStatusUI('☁️ เชื่อมต่อ Sheets แล้ว (พร้อมเริ่มใช้งาน)', 'text-emeraldBadge-text');
+          if (!silent) showToast('เชื่อมต่อ Google Sheets สำเร็จ (ยังไม่มีข้อมูลในชีต)', 'gold');
+          return true;
+        }
+      } catch (err) {
+        console.warn('Sync GET error:', err);
+        updateSyncStatusUI('⚠️ ใช้ข้อมูลในเครื่องชั่วคราว (ไม่สามารถเชื่อมต่อ Sheets)', 'text-amber-300');
+        if (!silent) showToast('ไม่สามารถเชื่อมต่อ Google Sheets ได้ในขณะนี้', 'error');
+        return false;
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    async function pushToGoogleSheet(silent = true) {
+      const url = (state.settings.googleScriptUrl || '').trim();
+      if (!url) return false;
+
+      updateSyncStatusUI('☁️ กำลังบันทึกลง Google Sheets...', 'text-gold-400');
+      try {
+        const res = await fetchWithTimeout(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'syncAll',
+            payload: getSyncPayload(),
+          }),
+        }, 15000);
+
+        const data = await res.json();
+        if (data && data.ok) {
+          state.settings.lastSyncedAt = formatTimeNow();
+          saveLocalOnly();
+          updateSyncStatusUI(`☁️ บันทึกลง Google Sheets แล้ว (${state.settings.lastSyncedAt})`, 'text-emeraldBadge-text');
+          if (!silent) showToast('บันทึกฐานข้อมูลลง Google Sheets เรียบร้อยแล้ว', 'success');
+          return true;
+        }
+        throw new Error((data && data.error) || 'Sync failed');
+      } catch (err) {
+        console.warn('Sync POST error:', err);
+        updateSyncStatusUI('⚠️ บันทึกในเครื่องแล้ว (รอซิงก์ Sheets)', 'text-amber-300');
+        if (!silent) showToast('บันทึกลง Google Sheets ไม่สำเร็จ กรุณาตรวจสอบ URL', 'error');
+        return false;
+      }
+    }
+
+    async function uploadImageToDrive(student, dataUrl, fileName) {
+      const url = (state.settings.googleScriptUrl || '').trim();
+      if (!url) {
+        return { ok: true, fileUrl: dataUrl, folderUrl: student.driveFolderUrl || '', offline: true };
+      }
+
+      try {
+        const res = await fetchWithTimeout(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'uploadImage',
+            rootFolderId: state.settings.driveRootFolderId || DEFAULT_DRIVE_ROOT_FOLDER_ID,
+            studentId: student.id,
+            studentNickname: student.nickname || student.fullName || 'Student',
+            fileName: fileName,
+            dataUrl: dataUrl,
+          }),
+        }, 25000);
+
+        const data = await res.json();
+        if (data && data.ok && data.fileUrl) {
+          if (data.folderUrl) {
+            student.driveFolderUrl = data.folderUrl;
+          }
+          return data;
+        }
+        throw new Error((data && data.error) || 'Upload failed');
+      } catch (err) {
+        console.warn('Drive upload fallback to local DataURL:', err);
+        return { ok: true, fileUrl: dataUrl, folderUrl: student.driveFolderUrl || '', offline: true };
+      }
+    }
+
+    async function uploadMentorAvatarToDrive(mentor, dataUrl, fileName) {
+      const url = (state.settings.googleScriptUrl || '').trim();
+      if (!url) {
+        return { ok: true, fileUrl: dataUrl, offline: true };
+      }
+
+      try {
+        const res = await fetchWithTimeout(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'uploadImage',
+            isMentor: true,
+            rootFolderId: state.settings.driveRootFolderId || DEFAULT_DRIVE_ROOT_FOLDER_ID,
+            studentId: mentor.id,
+            studentNickname: mentor.nickname || mentor.nameTh || 'Mentor',
+            fileName: fileName,
+            dataUrl: dataUrl,
+          }),
+        }, 25000);
+
+        const data = await res.json();
+        if (data && data.ok && data.fileUrl) {
+          return data;
+        }
+        throw new Error((data && data.error) || 'Upload failed');
+      } catch (err) {
+        console.warn('Mentor avatar Drive upload fallback to local DataURL:', err);
+        return { ok: true, fileUrl: dataUrl, offline: true };
+      }
+    }
+
+    // =========================================================================
+    // 5. UTILITY HELPERS
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // ป้องกันเครื่องหมายคำพูดหลุดทำลายโค้ดในแอตทริบิวต์ onclick="..."
+    function safeJsArg(str) {
+      return String(str == null ? '' : str)
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '&quot;')
+        .replace(/\n/g, '\\n')
+        .replace(/\r/g, '');
+    }
+
+    function normalizeId(val) {
+      return String(val == null ? '' : val).trim().toUpperCase();
+    }
+
+    function normalizePin(val) {
+      return String(val == null ? '' : val).replace(/^'/, '').trim();
+    }
+
+    function formatTimeNow() {
+      const d = new Date();
+      return d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function formatDateTimeNow() {
+      const d = new Date();
+      return d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }) + ' ' + formatTimeNow();
+    }
+
+    function getGreeting() {
+      const h = new Date().getHours();
+      if (state.lang === 'en') {
+        if (h < 12) return 'Good morning';
+        if (h < 17) return 'Good afternoon';
+        return 'Good evening';
+      }
+      if (h < 12) return 'สวัสดีตอนเช้า';
+      if (h < 17) return 'สวัสดีตอนบ่าย';
+      return 'สวัสดีตอนค่ำ';
+    }
+
+    function getTeamName(teamCode) {
+      const found = state.teams.find(tm => String(tm.code) === String(teamCode));
+      return found ? found.name : (teamCode || '-');
+    }
+
+    function getActiveStudent() {
+      return state.students.find(s => normalizeId(s.id) === normalizeId(state.activeStudentId)) || null;
+    }
+
+    function getActiveMentor() {
+      return state.mentors.find(m => normalizeId(m.id) === normalizeId(state.activeMentorId)) || null;
+    }
+
+    function getMentorsForTeam(teamCode) {
+      if (!teamCode) return [];
+      return state.mentors.filter(m => isMentorAssignedToTeam(m, teamCode));
+    }
+
+    function getMentorNickname(mentor) {
+      if (!mentor) return '';
+      return (mentor.nickname && mentor.nickname.trim()) ? mentor.nickname.trim() : (mentor.nameTh || mentor.id);
+    }
+
+    // ตรวจสอบสิทธิ์ว่าพี่เลี้ยงดูแลทีมดังกล่าวหรือไม่ (รับรองได้เฉพาะทีมที่ได้รับมอบหมายเท่านั้น)
+    function isMentorAssignedToTeam(mentor, teamCode) {
+      if (!mentor || !Array.isArray(mentor.teams) || mentor.teams.length === 0) return false;
+      return mentor.teams.some(tc => String(tc) === String(teamCode));
+    }
+
+    function getStudentFullCheckpoints(student) {
+      const entries = Array.isArray(student.checkpoints) ? student.checkpoints : [];
+      return state.checkpointTemplates.map((tpl, index) => {
+        const tplIdStr = String(tpl.id);
+        const entry = entries.find(e => String(e.templateId != null ? e.templateId : e.id) === tplIdStr) || {};
+        return {
+          ...tpl,
+          id: tplIdStr,
+          order: index + 1,
+          status: entry.status || 'locked', // 'locked' | 'pending' | 'passed'
+          note: entry.note || '',
+          images: Array.isArray(entry.images) ? entry.images : [],
+          updatedAt: entry.updatedAt || '',
+          approvedBy: entry.approvedBy || '',
+          approvedAt: entry.approvedAt || '',
+        };
+      });
+    }
+
+    function compressImageFile(file, maxDim = 1024, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function getStudentAvatarHTML(student, sizeClass = 'w-14 h-14', clickable = false, lightboxOnClick = false) {
+      const clickAttr = clickable
+        ? `onclick="openChangeAvatarModal()" title="แตะเพื่อเปลี่ยนรูปโปรไฟล์"`
+        : (lightboxOnClick && student && student.avatarUrl
+          ? `onclick="event.stopPropagation(); openLightbox('${escapeHtml(student.avatarUrl)}', '${escapeHtml(student.fullName || '')} (${escapeHtml(student.nickname || '')})')" title="แตะเพื่อดูรูปโปรไฟล์ขนาดใหญ่"`
+          : '');
+      const cursorClass = (clickable || (lightboxOnClick && student && student.avatarUrl))
+        ? 'cursor-pointer hover:ring-2 hover:ring-gold-400 transition'
+        : '';
+      if (student && student.avatarUrl) {
+        return `
+          <div ${clickAttr} class="${sizeClass} rounded-full border-2 border-gold-400/80 overflow-hidden bg-navy-900 shrink-0 shadow-md ${cursorClass}">
+            <img src="${escapeHtml(student.avatarUrl)}" alt="${escapeHtml(student.nickname || '')}" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<div class=\\'w-full h-full flex items-center justify-center text-lg bg-navy-800\\'>🌱</div>'" />
+          </div>
+        `;
+      }
+      return `<div ${clickAttr} class="${cursorClass} rounded-full shrink-0">${getMascotSVG('student', sizeClass)}</div>`;
+    }
+
+    function getMentorAvatarHTML(mentor, sizeClass = 'w-14 h-14', clickable = false, lightboxOnClick = false) {
+      const nick = getMentorNickname(mentor);
+      const clickAttr = clickable
+        ? `onclick="openChangeMentorAvatarModal()" title="แตะเพื่อเปลี่ยนรูปโปรไฟล์พี่เลี้ยง"`
+        : (lightboxOnClick && mentor && mentor.avatarUrl
+          ? `onclick="event.stopPropagation(); openLightbox('${escapeHtml(mentor.avatarUrl)}', 'พี่เลี้ยง ${escapeHtml(nick)}')" title="แตะเพื่อดูรูปพี่เลี้ยงขนาดใหญ่"`
+          : '');
+      const cursorClass = (clickable || (lightboxOnClick && mentor && mentor.avatarUrl))
+        ? 'cursor-pointer hover:ring-2 hover:ring-emerald-400 transition'
+        : '';
+
+      const innerAvatar = (mentor && mentor.avatarUrl)
+        ? `
+          <div class="${sizeClass} rounded-full border-2 border-emerald-400/80 overflow-hidden bg-navy-900 shrink-0 shadow-md">
+            <img src="${escapeHtml(mentor.avatarUrl)}" alt="${escapeHtml(nick)}" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<div class=\\'w-full h-full flex items-center justify-center text-lg bg-navy-800\\'>🏅</div>'" />
+          </div>
+        `
+        : getMascotSVG('mentor', sizeClass);
+
+      if (clickable) {
+        return `
+          <div ${clickAttr} class="relative inline-flex rounded-full shrink-0 ${cursorClass}">
+            ${innerAvatar}
+            <span class="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-gold-500 border-2 border-navy-900 text-navy-950 text-[11px] flex items-center justify-center shadow">📷</span>
+          </div>
+        `;
+      }
+      return `<div ${clickAttr} class="${cursorClass} inline-flex rounded-full shrink-0">${innerAvatar}</div>`;
+    }
+
+    // =========================================================================
+    // 6. MASCOT SVG ILLUSTRATIONS (น้องต้นกล้า)
+    // =========================================================================
+    function getMascotSVG(variant = 'student', sizeClass = 'w-14 h-14') {
+      const isNight = variant === 'night';
+      const isMentor = variant === 'mentor';
+      const bgFill = isNight ? '#fff8df' : '#fffbe8';
+
+      const extraDetails = isMentor
+        ? `
+          <!-- แว่นขยายของพี่เลี้ยงผู้รับรอง -->
+          <circle cx="76" cy="56" r="8" fill="#dbeafe" stroke="#3b82f6" stroke-width="2.5"/>
+          <line x1="71" y1="62" x2="65" y2="70" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
+        `
+        : isNight
+          ? `
+            <!-- พระจันทร์เสี้ยวและดวงดาว (โหมดบันทึกกลางคืน) -->
+            <path d="M 24 24 A 8 8 0 1 0 34 34 A 6 6 0 1 1 24 24 Z" fill="#f6bc49"/>
+            <circle cx="78" cy="26" r="2.2" fill="#f6bc49"/>
+            <circle cx="70" cy="18" r="1.5" fill="#93c5fd"/>
+          `
+          : `
+            <!-- แขนยกทักทายของนักเรียน -->
+            <path d="M 72 64 Q 82 58 80 48" fill="none" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+          `;
+
+      return `
+        <svg viewBox="0 0 100 100" class="${sizeClass} rounded-full shrink-0 shadow-md border-2 border-white/25" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="50" cy="50" r="49" fill="${bgFill}"/>
+          <!-- ใบอ่อนสีเขียวด้านบน -->
+          <path d="M 50 36 C 50 26, 36 18, 28 24 C 30 33, 42 35, 50 36 Z" fill="#22c55e" stroke="#15803d" stroke-width="1.8"/>
+          <path d="M 50 36 C 50 25, 65 17, 73 24 C 70 33, 58 35, 50 36 Z" fill="#4ade80" stroke="#15803d" stroke-width="1.8"/>
+          <line x1="50" y1="32" x2="50" y2="42" stroke="#15803d" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- ลำตัวน้องเมล็ดกลมสีเหลือง -->
+          <ellipse cx="50" cy="64" rx="23" ry="22" fill="#fde047" stroke="#ca8a04" stroke-width="2.2"/>
+          <!-- เอี๊ยมสีน้ำเงิน -->
+          <path d="M 30 72 Q 50 78 70 72 L 66 84 Q 50 90 34 84 Z" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2"/>
+          <rect x="44" y="75" width="12" height="7" rx="2" fill="#93c5fd"/>
+          <!-- ดวงตาและแก้มแดง -->
+          <circle cx="42" cy="59" r="2.6" fill="#1e293b"/>
+          <circle cx="58" cy="59" r="2.6" fill="#1e293b"/>
+          <circle cx="36" cy="64" r="3" fill="#fda4af" opacity="0.7"/>
+          <circle cx="64" cy="64" r="3" fill="#fda4af" opacity="0.7"/>
+          <path d="M 46 64 Q 50 68 54 64" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+          ${extraDetails}
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // 7. UI FEEDBACK: TOAST, MODAL, LIGHTBOX & CUSTOM CONFIRM
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const styles = {
+        success: 'bg-emeraldBadge-bg border-emeraldBadge-border text-emeraldBadge-text',
+        error: 'bg-rose-950/95 border-rose-500/60 text-rose-200',
+        gold: 'bg-gold-darkBg border-gold-500 text-gold-400',
+        info: 'bg-navy-800 border-navy-border text-slate-100',
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-card text-xs sm:text-sm font-medium flex items-center gap-2 animate-modal ${styles[type] || styles.info}`;
+      el.innerHTML = `<span class="flex-1">${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        el.style.transition = 'all 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3200);
+    }
+
+    function openModal(title, bodyHTML, subtitle = '') {
+      document.getElementById('modal-title').textContent = title;
+      const subEl = document.getElementById('modal-subtitle');
+      if (subtitle) {
+        subEl.textContent = subtitle;
+        subEl.classList.remove('hidden');
+      } else {
+        subEl.classList.add('hidden');
+      }
+      document.getElementById('modal-body').innerHTML = bodyHTML;
+      document.getElementById('modal-root').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      document.getElementById('modal-root').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function handleModalBackdropClick(e) {
+      if (e.target.id === 'modal-root') closeModal();
+    }
+
+    function openLightbox(url, caption = '') {
+      document.getElementById('lightbox-img').src = url;
+      document.getElementById('lightbox-caption').textContent = caption;
+      document.getElementById('lightbox-root').classList.remove('hidden');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox-root').classList.add('hidden');
+    }
+
+    function openConfirmModal(title, message, onConfirmCallback, confirmText = 'ยืนยันการลบ') {
+      window._pendingConfirmAction = onConfirmCallback;
+      openModal(title, `
+        <div class="space-y-4">
+          <p class="text-sm text-slate-200 leading-relaxed">${escapeHtml(message)}</p>
+          <div class="flex gap-2.5 pt-2">
+            <button onclick="closeModal()" class="flex-1 min-h-[44px] py-2.5 rounded-2xl bg-navy-700 hover:bg-navy-600 border border-white/10 text-slate-200 text-sm font-semibold transition">
+              ยกเลิก
+            </button>
+            <button onclick="executePendingConfirm()" class="flex-1 min-h-[44px] py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-bold transition">
+              ${escapeHtml(confirmText)}
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    function executePendingConfirm() {
+      const fn = window._pendingConfirmAction;
+      window._pendingConfirmAction = null;
+      closeModal();
+      if (typeof fn === 'function') fn();
+    }
+
+    // =========================================================================
+    // 8. ROLE SWITCHING & AUTHENTICATION (FIXED INPUT PRESERVATION)
+    // =========================================================================
+    function switchRole(newRole) {
+      state.role = newRole;
+      saveLocalOnly();
+      render();
+    }
+
+    function toggleLanguage() {
+      state.lang = state.lang === 'th' ? 'en' : 'th';
+      saveLocalOnly();
+      render();
+    }
+
+    function renderLoginCard({ roleLabel, badgeColor, mascotVariant, idLabel, idPlaceholder, formHandler, helperText }) {
+      return `
+        <div class="max-w-md mx-auto mt-4 sm:mt-8">
+          <div class="bg-navy-800/90 border border-navy-border rounded-3xl p-6 sm:p-8 shadow-card space-y-6">
+            <div class="flex items-center justify-between gap-4">
+              <div>
+                <p class="text-[11px] font-bold tracking-widest uppercase text-gold-400">${escapeHtml(state.settings.projectTitle)}</p>
+                <h2 class="text-2xl font-bold text-white mt-1">${escapeHtml(roleLabel)}</h2>
+                <span class="inline-block mt-2 px-3 py-0.5 rounded-full text-xs font-semibold ${badgeColor}">
+                  ${escapeHtml(state.lang === 'th' ? state.settings.bannerTh : state.settings.bannerEn)}
+                </span>
+              </div>
+              <div class="animate-float">${getMascotSVG(mascotVariant, 'w-16 h-16 sm:w-20 sm:h-20')}</div>
+            </div>
+
+            <form onsubmit="${formHandler}(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5">${escapeHtml(idLabel)}</label>
+                <input id="login-id-input" type="text" required autocomplete="username" placeholder="${escapeHtml(idPlaceholder)}"
+                  class="w-full min-h-[48px] rounded-2xl bg-navy-900 border border-navy-border px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-400 transition" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5">รหัส PIN 4 หลัก</label>
+                <input id="login-pin-input" type="password" inputmode="numeric" maxlength="8" required autocomplete="current-password" placeholder="••••"
+                  class="w-full min-h-[48px] rounded-2xl bg-navy-900 border border-navy-border px-4 py-3 text-sm tracking-widest text-white placeholder-slate-500 focus:outline-none focus:border-gold-400 transition" />
+              </div>
+
+              <p id="login-error-msg" class="hidden text-xs text-rose-300 bg-rose-950/60 border border-rose-500/40 rounded-xl px-3.5 py-2.5"></p>
+
+              <button id="login-submit-btn" type="submit"
+                class="w-full min-h-[50px] py-3 rounded-2xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-sm sm:text-base shadow-glowGold transition">
+                เข้าสู่ระบบ
+              </button>
+            </form>
+
+            <div class="pt-3 border-t border-white/10 text-center space-y-2">
+              <p class="text-xs text-slate-400 leading-relaxed">${escapeHtml(helperText)}</p>
+              <button type="button" onclick="syncFromGoogleSheet(false, false)" class="text-xs text-gold-400 hover:underline font-medium">
+                🔄 ซิงก์รหัสล่าสุดจากฐานข้อมูล Sheets
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setLoginBusy(isBusy, errorMsg = '') {
+      const btn = document.getElementById('login-submit-btn');
+      const errEl = document.getElementById('login-error-msg');
+      if (btn) {
+        btn.disabled = isBusy;
+        btn.textContent = isBusy ? '⏳ กำลังตรวจสอบข้อมูล...' : 'เข้าสู่ระบบ';
+      }
+      if (errEl) {
+        if (errorMsg) {
+          errEl.textContent = errorMsg;
+          errEl.classList.remove('hidden');
+        } else {
+          errEl.classList.add('hidden');
+        }
+      }
+    }
+
+    async function handleStudentLogin(e) {
+      e.preventDefault();
+      // อ่านค่าจากช่องกรอกเก็บไว้ก่อนซิงก์ ป้องกันช่องถูกล้าง
+      const idInput = normalizeId(document.getElementById('login-id-input')?.value);
+      const pinInput = normalizePin(document.getElementById('login-pin-input')?.value);
+      if (!idInput || !pinInput) return;
+
+      setLoginBusy(true);
+      await syncFromGoogleSheet(true, false);
+
+      const student = state.students.find(
+        s => normalizeId(s.id) === idInput && normalizePin(s.pin) === pinInput
+      );
+
+      if (!student) {
+        setLoginBusy(false, 'รหัส SDR หรือ PIN ไม่ถูกต้อง กรุณาตรวจสอบกับผู้ดูแลระบบหรือพี่เลี้ยง');
+        return;
+      }
+
+      state.studentLoggedIn = true;
+      state.activeStudentId = student.id;
+      state.studentTab = 'map';
+      saveLocalOnly();
+      showToast(`ยินดีต้อนรับ ${student.nickname || student.fullName}!`, 'success');
+      render();
+    }
+
+    async function handleMentorLogin(e) {
+      e.preventDefault();
+      const idInput = normalizeId(document.getElementById('login-id-input')?.value);
+      const pinInput = normalizePin(document.getElementById('login-pin-input')?.value);
+      if (!idInput || !pinInput) return;
+
+      setLoginBusy(true);
+      await syncFromGoogleSheet(true, false);
+
+      const mentor = state.mentors.find(
+        m => normalizeId(m.id) === idInput && normalizePin(m.pin) === pinInput
+      );
+
+      if (!mentor) {
+        setLoginBusy(false, 'รหัสพี่เลี้ยง หรือ PIN ไม่ถูกต้อง กรุณาตรวจสอบกับผู้ดูแลระบบ');
+        return;
+      }
+
+      state.mentorLoggedIn = true;
+      state.activeMentorId = mentor.id;
+      saveLocalOnly();
+      showToast(`เข้าสู่ระบบผู้รับรอง: ${mentor.nameTh}`, 'success');
+      render();
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const idInput = normalizeId(document.getElementById('login-id-input')?.value);
+      const pinInput = normalizePin(document.getElementById('login-pin-input')?.value);
+      if (!idInput || !pinInput) return;
+
+      setLoginBusy(true);
+      await syncFromGoogleSheet(true, false);
+
+      const validId = normalizeId(state.settings.adminId || 'ADMIN');
+      const validPin = normalizePin(state.settings.adminPin || '0000');
+
+      if (idInput !== validId || pinInput !== validPin) {
+        setLoginBusy(false, 'รหัสผู้ดูแลระบบ หรือ PIN ไม่ถูกต้อง');
+        return;
+      }
+
+      state.adminLoggedIn = true;
+      state.adminTab = 'dashboard';
+      saveLocalOnly();
+      showToast('เข้าสู่ระบบผู้ดูแลระบบเรียบร้อยแล้ว', 'success');
+      render();
+    }
+
+    function logoutStudent() {
+      state.studentLoggedIn = false;
+      state.activeStudentId = '';
+      saveLocalOnly();
+      showToast('ออกจากระบบนักเรียนแล้ว', 'info');
+      render();
+    }
+
+    function logoutMentor() {
+      state.mentorLoggedIn = false;
+      state.activeMentorId = '';
+      saveLocalOnly();
+      showToast('ออกจากระบบผู้รับรองแล้ว', 'info');
+      render();
+    }
+
+    function logoutAdmin() {
+      state.adminLoggedIn = false;
+      saveLocalOnly();
+      showToast('ออกจากระบบผู้ดูแลระบบแล้ว', 'info');
+      render();
+    }
+
+    // =========================================================================
+    // 9. STUDENT VIEW (MAP, JOURNAL, PORTFOLIO, PROFILE, HELP, AVATAR)
+    // =========================================================================
+    function setStudentTab(tab) {
+      state.studentTab = tab;
+      saveLocalOnly();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderStudentView(root) {
+      const student = getActiveStudent();
+      if (!student) {
+        state.studentLoggedIn = false;
+        render();
+        return;
+      }
+
+      const cps = getStudentFullCheckpoints(student);
+      const total = cps.length;
+      const passedCount = cps.filter(c => c.status === 'passed').length;
+      const pendingCount = cps.filter(c => c.status === 'pending').length;
+      const nextCp = cps.find(c => c.status !== 'passed') || cps[cps.length - 1];
+      const openHelpCount = state.helpRequests.filter(h => h.studentId === student.id && h.status === 'open').length;
+
+      const navItems = [
+        { id: 'map', label: t('tabMap'), icon: '🗺️' },
+        { id: 'journal', label: t('tabJournal'), icon: '📓' },
+        { id: 'portfolio', label: t('tabPortfolio'), icon: '🗂️' },
+        { id: 'profile', label: t('tabProfile'), icon: '👤' },
+      ];
+
+      // อัปเดต Mobile Bottom Nav
+      const mobileNav = document.getElementById('mobile-student-nav');
+      const mobileNavInner = document.getElementById('mobile-student-nav-inner');
+      mobileNav.classList.remove('hidden');
+      mobileNavInner.innerHTML = navItems.map(item => {
+        const active = state.studentTab === item.id;
+        return `
+          <button onclick="setStudentTab('${item.id}')" class="min-h-[50px] rounded-2xl flex flex-col items-center justify-center gap-0.5 transition ${active ? 'bg-gold-500 text-navy-950 font-bold shadow-glowGold' : 'text-slate-300 hover:bg-white/5'}">
+            <span class="text-base leading-none">${item.icon}</span>
+            <span class="text-[11px]">${escapeHtml(item.label)}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Desktop Sidebar
+      const sidebarHTML = `
+        <aside class="hidden lg:flex lg:flex-col w-64 shrink-0 gap-3 sticky top-20 self-start">
+          <div class="bg-navy-800/90 border border-navy-border rounded-3xl p-4 space-y-3">
+            <div class="flex items-center gap-3">
+              ${getStudentAvatarHTML(student, 'w-12 h-12', true)}
+              <div class="min-w-0">
+                <p class="text-sm font-bold text-white truncate">${escapeHtml(student.nickname || student.fullName)}</p>
+                <p class="text-xs text-slate-400 truncate">${escapeHtml(student.id)} · ${escapeHtml(getTeamName(student.teamCode))}</p>
+              </div>
+            </div>
+            <div class="space-y-1">
+              ${navItems.map(item => {
+                const active = state.studentTab === item.id;
+                return `
+                  <button onclick="setStudentTab('${item.id}')" class="w-full min-h-[44px] px-4 py-2.5 rounded-2xl flex items-center gap-3 text-sm transition ${active ? 'bg-gold-500 text-navy-950 font-bold shadow-glowGold' : 'text-slate-300 hover:bg-white/5'}">
+                    <span>${item.icon}</span>
+                    <span>${escapeHtml(item.label)}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <button onclick="openStudentHelpModal()" class="w-full min-h-[48px] px-4 py-3 rounded-2xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/50 text-rose-200 text-sm font-bold flex items-center justify-center gap-2 transition">
+            <span>🆘</span>
+            <span>${escapeHtml(t('helpBtn'))}</span>
+            ${openHelpCount > 0 ? `<span class="px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px]">${openHelpCount}</span>` : ''}
+          </button>
+        </aside>
+      `;
+
+      let tabContentHTML = '';
+
+      if (state.studentTab === 'map') {
+        tabContentHTML = renderStudentMapTab(student, cps, passedCount, total, nextCp, openHelpCount);
+      } else if (state.studentTab === 'journal') {
+        tabContentHTML = renderStudentJournalTab(student, cps);
+      } else if (state.studentTab === 'portfolio') {
+        tabContentHTML = renderStudentPortfolioTab(student, cps, passedCount, total);
+      } else {
+        tabContentHTML = renderStudentProfileTab(student, passedCount, pendingCount, total);
+      }
+
+      root.innerHTML = `
+        <div class="flex flex-col lg:flex-row gap-6">
+          ${sidebarHTML}
+          <div class="flex-1 min-w-0">${tabContentHTML}</div>
+        </div>
+      `;
+    }
+
+    function renderStudentMapTab(student, cps, passedCount, total, nextCp, openHelpCount) {
+      const remaining = Math.max(0, total - passedCount);
+
+      const stampsHTML = cps.map(cp => {
+        const isPassed = cp.status === 'passed';
+        const isPending = cp.status === 'pending';
+        const circleStyle = isPassed
+          ? 'bg-navy-700 border-2 border-blue-300 text-white shadow-glowBlue'
+          : isPending
+            ? 'bg-gold-darkBg border-2 border-dashed border-gold-400 text-gold-400'
+            : 'bg-navy-900/60 border-2 border-dashed border-slate-600 text-slate-500';
+        return `
+          <button type="button" onclick="openCheckpointModal('${safeJsArg(cp.id)}')" title="${escapeHtml(cp.title)}"
+            class="w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-sm font-bold transition hover:scale-105 ${circleStyle}">
+            ${isPassed ? `<span>${cp.order}</span>` : isPending ? '⏳' : `<span>${cp.order}</span>`}
+          </button>
+        `;
+      }).join('');
+
+      // แผนที่การเดินทางแบบโค้งสลับซ้าย-ขวา
+      const journeyNodesHTML = cps.map((cp, idx) => {
+        const isLeft = idx % 2 === 0;
+        const isPassed = cp.status === 'passed';
+        const isPending = cp.status === 'pending';
+
+        const nodeRing = isPassed
+          ? 'bg-navy-700 border-2 border-blue-200 text-white shadow-glowBlue'
+          : isPending
+            ? 'bg-gold-darkBg border-2 border-gold-400 text-gold-400 shadow-glowGold'
+            : 'bg-navy-900 border-2 border-dashed border-slate-500 text-slate-300';
+
+        const statusBadge = isPassed
+          ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emeraldBadge-bg border border-emeraldBadge-border/70 text-emeraldBadge-text text-[11px] font-semibold">🏅 ${t('gotStamp')}</span>`
+          : isPending
+            ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-gold-darkBg border border-gold-darkBorder text-gold-400 text-[11px] font-semibold">⏳ ${t('pendingBadge')}</span>`
+            : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-navy-800 border border-white/10 text-slate-400 text-[11px]">${t('lockedBadge')}</span>`;
+
+        const connector = idx < cps.length - 1
+          ? `
+            <div class="flex justify-center -my-2 pointer-events-none">
+              <svg viewBox="0 0 220 56" class="w-48 sm:w-56 h-12 overflow-visible">
+                <path d="${isLeft ? 'M 55 4 C 55 34, 165 22, 165 52' : 'M 165 4 C 165 34, 55 22, 55 52'}"
+                  fill="none" stroke="${isPassed ? '#228b5b' : '#2a3763'}" stroke-width="14" stroke-linecap="round"/>
+                <path d="${isLeft ? 'M 55 4 C 55 34, 165 22, 165 52' : 'M 165 4 C 165 34, 55 22, 55 52'}"
+                  fill="none" stroke="${isPassed ? '#6ee7b7' : '#64748b'}" stroke-width="2" stroke-dasharray="4 6" stroke-linecap="round"/>
+              </svg>
+            </div>
+          `
+          : '';
+
+        return `
+          <div class="relative">
+            <button type="button" onclick="openCheckpointModal('${safeJsArg(cp.id)}')"
+              class="w-full cursor-pointer group flex items-center gap-4 rounded-2xl p-1.5 hover:bg-white/5 active:scale-[0.99] transition ${isLeft ? 'flex-row justify-start sm:pl-4 text-left' : 'flex-row-reverse justify-start sm:pr-4 text-right'}">
+              <div class="w-20 h-20 rounded-full flex flex-col items-center justify-center shrink-0 transition group-hover:scale-105 ${nodeRing}">
+                <span class="text-xl font-extrabold leading-none">${cp.order}</span>
+                <span class="text-[10px] mt-1 font-medium opacity-90">${isPassed ? t('passedLabel') : isPending ? 'รอตรวจ' : 'เปิด'}</span>
+              </div>
+
+              <div class="min-w-0 max-w-[230px] sm:max-w-xs ${isLeft ? 'text-left' : 'text-right'}">
+                <p class="text-[11px] text-slate-400 font-medium">${escapeHtml(cp.phase)} · หน้า ${escapeHtml(cp.page)}</p>
+                <h4 class="text-sm sm:text-base font-bold text-white group-hover:text-gold-400 transition truncate">${escapeHtml(cp.title)}</h4>
+                <div class="mt-1.5 flex items-center gap-1.5 ${isLeft ? 'justify-start' : 'justify-end'} flex-wrap">
+                  ${statusBadge}
+                  ${cp.images.length > 0 ? `<span class="text-[11px] text-blue-300">🖼️ ${cp.images.length}</span>` : ''}
+                </div>
+              </div>
+            </button>
+            ${connector}
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+          <!-- Left Column: Greeting, Stamp Card, Continue Card -->
+          <div class="md:col-span-5 space-y-4 md:sticky md:top-20">
+            <!-- Greeting Header -->
+            <section class="flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <p class="text-[11px] font-bold tracking-widest uppercase text-slate-400">${escapeHtml(state.settings.projectTitle)}</p>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-0.5 truncate">${getGreeting()} ${escapeHtml(student.nickname || student.fullName)}</h2>
+                <div class="flex flex-wrap items-center gap-2 mt-2">
+                  <span class="px-3 py-0.5 rounded-full bg-white text-navy-950 text-xs font-bold">${escapeHtml(student.id)}</span>
+                  <span class="px-3 py-0.5 rounded-full bg-navy-700 border border-navy-border text-slate-200 text-xs font-medium">${t('teamPrefix')} ${escapeHtml(getTeamName(student.teamCode))}</span>
+                </div>
+              </div>
+              ${getStudentAvatarHTML(student, 'w-16 h-16 sm:w-20 sm:h-20', true)}
+            </section>
+
+            <!-- Stamp Progress Card -->
+            <section class="bg-navy-700/80 border border-navy-border rounded-3xl p-5 shadow-card space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-base font-bold text-white">${t('stampsTitle')}</h3>
+                <span class="px-3 py-1 rounded-full bg-gold-darkBg border border-gold-darkBorder text-gold-400 text-xs font-bold">
+                  ${passedCount} ${t('ofText')} ${total}
+                </span>
+              </div>
+              <div class="flex flex-wrap items-center justify-center gap-2.5 py-1">
+                ${stampsHTML}
+              </div>
+              <p class="text-xs text-center text-slate-300">
+                ${remaining === 0 ? t('stampsCompleted') : t('stampsRemaining')(remaining, total)}
+              </p>
+            </section>
+
+            <!-- Continue From Here Card -->
+            ${nextCp ? `
+              <section class="bg-gold-darkBg/90 border border-gold-darkBorder rounded-3xl p-5 shadow-card space-y-4">
+                <div class="flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <p class="text-xs text-amber-200/80 font-medium">${t('continueHeader')}</p>
+                    <h3 class="text-base sm:text-lg font-bold text-white mt-0.5 truncate">เขียนต่อ: ${escapeHtml(nextCp.title)}</h3>
+                    <p class="text-xs text-amber-100/70 mt-0.5 truncate">${escapeHtml(nextCp.subtitle)} · สมุดหน้า ${escapeHtml(nextCp.page)}</p>
+                  </div>
+                  ${getMascotSVG('night', 'w-14 h-14')}
+                </div>
+                <button type="button" onclick="openCheckpointModal('${safeJsArg(nextCp.id)}')"
+                  class="w-full min-h-[48px] py-3 rounded-2xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-sm sm:text-base shadow-glowGold flex items-center justify-center gap-1.5 transition">
+                  <span>${t('continueBtn')}</span>
+                  <span>›</span>
+                </button>
+              </section>
+            ` : ''}
+
+            <!-- Mobile/Tablet Help Button -->
+            <button onclick="openStudentHelpModal()" class="lg:hidden w-full min-h-[46px] px-4 py-3 rounded-2xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/50 text-rose-200 text-sm font-bold flex items-center justify-center gap-2 transition">
+              <span>🆘</span>
+              <span>${escapeHtml(t('helpBtn'))}พี่เลี้ยง</span>
+              ${openHelpCount > 0 ? `<span class="px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px]">${openHelpCount}</span>` : ''}
+            </button>
+
+            <!-- Team Mentor(s) Card -->
+            ${renderStudentTeamMentorsCard(student.teamCode)}
+          </div>
+
+          <!-- Right Column: Curved Journey Map -->
+          <div class="md:col-span-7 bg-navy-800/45 border border-white/10 rounded-3xl p-5 sm:p-6">
+            <div class="flex items-center justify-between gap-2 mb-6">
+              <h3 class="text-lg sm:text-xl font-bold text-white">${t('journeyMap')}</h3>
+              <span class="text-xs text-slate-400">${t('tapToOpen')}</span>
+            </div>
+            <div class="max-w-md mx-auto py-2">
+              ${journeyNodesHTML || '<p class="text-center text-slate-400 py-8 text-sm">ยังไม่มีด่านกิจกรรม</p>'}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStudentTeamMentorsCard(teamCode) {
+      const teamMentors = getMentorsForTeam(teamCode);
+      const mentorsListHTML = teamMentors.length > 0
+        ? teamMentors.map(m => {
+            const nick = getMentorNickname(m);
+            const showFullName = m.nameTh && m.nameTh.trim() !== nick;
+            return `
+              <div class="flex items-center gap-3 bg-navy-900/75 border border-white/10 rounded-2xl p-3">
+                ${getMentorAvatarHTML(m, 'w-12 h-12', false, true)}
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="px-2 py-0.5 rounded-full bg-emeraldBadge-bg border border-emeraldBadge-border text-emeraldBadge-text text-[10px] font-bold">พี่เลี้ยงประจำทีม</span>
+                  </div>
+                  <p class="text-sm font-bold text-white truncate mt-1">${escapeHtml(nick)}</p>
+                  ${showFullName ? `<p class="text-[11px] text-slate-400 truncate">${escapeHtml(m.nameTh)}</p>` : ''}
+                </div>
+                ${m.avatarUrl ? `<button type="button" onclick="openLightbox('${escapeHtml(m.avatarUrl)}', 'พี่เลี้ยง ${escapeHtml(nick)}')" class="px-2.5 py-1.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-white/10 text-[11px] text-slate-300 shrink-0 transition">ดูรูป</button>` : ''}
+              </div>
+            `;
+          }).join('')
+        : `<p class="text-xs text-slate-400 bg-navy-900/50 rounded-2xl p-3 text-center">ยังไม่ได้กำหนดพี่เลี้ยงประจำทีม ${escapeHtml(teamCode || '-')}</p>`;
+
+      return `
+        <section class="bg-navy-800/80 border border-navy-border rounded-3xl p-4 sm:p-5 shadow-card space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-white">🏅 พี่เลี้ยงประจำกลุ่มของฉัน</h3>
+            <span class="text-[11px] text-slate-400">ทีม ${escapeHtml(teamCode || '-')}</span>
+          </div>
+          <div class="space-y-2.5">
+            ${mentorsListHTML}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderStudentJournalTab(student, cps) {
+      const cards = cps.map(cp => {
+        const badge = cp.status === 'passed'
+          ? '<span class="px-2.5 py-0.5 rounded-full bg-emeraldBadge-bg border border-emeraldBadge-border text-emeraldBadge-text text-[11px] font-bold">🏅 ผ่านแล้ว</span>'
+          : cp.status === 'pending'
+            ? '<span class="px-2.5 py-0.5 rounded-full bg-gold-darkBg border border-gold-darkBorder text-gold-400 text-[11px] font-bold">⏳ รอรับรอง</span>'
+            : '<span class="px-2.5 py-0.5 rounded-full bg-navy-900 border border-white/10 text-slate-400 text-[11px]">ยังไม่ส่ง</span>';
+        return `
+          <div class="bg-navy-800/90 border border-navy-border rounded-3xl p-5 flex flex-col justify-between gap-3 hover:border-gold-400/60 transition">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-gold-400">ด่าน ${cp.order} · ${escapeHtml(cp.phase)}</span>
+                ${badge}
+              </div>
+              <h4 class="text-base font-bold text-white">${escapeHtml(cp.title)}</h4>
+              <p class="text-xs text-slate-300 bg-navy-900/70 rounded-2xl p-3 min-h-[60px] whitespace-pre-wrap">${cp.note ? escapeHtml(cp.note) : '<span class="text-slate-500 italic">ยังไม่ได้เขียนบันทึกในด่านนี้...</span>'}</p>
+              ${cp.images.length > 0 ? `
+                <div class="flex gap-2 overflow-x-auto pt-1 no-scrollbar">
+                  ${cp.images.map(img => `
+                    <img src="${escapeHtml(img.url)}" onclick="openLightbox('${safeJsArg(img.url)}', '${safeJsArg(cp.title)}')" class="w-14 h-14 rounded-xl object-cover border border-white/15 cursor-pointer shrink-0 hover:scale-105 transition" />
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+            <button type="button" onclick="openCheckpointModal('${safeJsArg(cp.id)}')" class="w-full min-h-[40px] py-2 rounded-xl bg-navy-700 hover:bg-navy-600 border border-navy-border text-xs font-bold text-white transition">
+              ✏️ เปิดดู / แก้ไขบันทึก
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-4">
+          <div>
+            <h2 class="text-xl font-bold text-white">📓 สมุดบันทึกของฉัน</h2>
+            <p class="text-xs text-slate-400">รวมข้อความบันทึกและรูปภาพกิจกรรมทั้งหมดในสมุด SDR Passport</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${cards}</div>
+        </div>
+      `;
+    }
+
+    function renderStudentPortfolioTab(student, cps, passedCount, total) {
+      const pct = total > 0 ? Math.round((passedCount / total) * 100) : 0;
+      const allImages = [];
+      cps.forEach(cp => {
+        cp.images.forEach(img => allImages.push({ ...img, cpTitle: cp.title }));
+      });
+
+      return `
+        <div class="space-y-5">
+          <div class="bg-navy-700/80 border border-navy-border rounded-3xl p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-xl font-bold text-white">🗂️ แฟ้มสะสมผลงาน (Portfolio)</h2>
+                <p class="text-xs text-slate-300 mt-0.5">${escapeHtml(student.fullName)} · รหัส ${escapeHtml(student.id)}</p>
+              </div>
+              <div class="text-left sm:text-right">
+                <span class="text-2xl font-extrabold text-gold-400">${pct}%</span>
+                <p class="text-xs text-slate-400">${passedCount} จาก ${total} ตราประทับ</p>
+              </div>
+            </div>
+            <div class="w-full h-3 rounded-full bg-navy-950 overflow-hidden border border-white/10">
+              <div class="h-full bg-gradient-to-r from-gold-500 to-emerald-400 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+            ${student.driveFolderUrl ? `
+              <a href="${escapeHtml(student.driveFolderUrl)}" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-blue-500/20 hover:bg-blue-500/30 border border-blue-400/50 text-blue-200 text-xs font-bold transition">
+                📁 เปิดโฟลเดอร์รูปภาพส่วนตัวใน Google Drive ↗
+              </a>
+            ` : ''}
+          </div>
+
+          <div class="space-y-3">
+            <h3 class="text-base font-bold text-white">🖼️ คลังภาพกิจกรรมที่ส่งแล้ว (${allImages.length} รูป)</h3>
+            ${allImages.length > 0 ? `
+              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                ${allImages.map(img => `
+                  <div onclick="openLightbox('${escapeHtml(img.url)}', '${escapeHtml(img.cpTitle)}')" class="cursor-pointer group relative rounded-2xl overflow-hidden border border-navy-border bg-navy-900 aspect-square">
+                    <img src="${escapeHtml(img.url)}" alt="${escapeHtml(img.cpTitle)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                    <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-2">
+                      <p class="text-[11px] text-white font-medium truncate">${escapeHtml(img.cpTitle)}</p>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `
+              <div class="bg-navy-800/60 border border-white/10 rounded-3xl p-8 text-center text-slate-400 text-sm">
+                ยังไม่มีรูปภาพที่อัปโหลด ลองแนบรูปภาพผลงานในด่านกิจกรรมของคุณดูนะ!
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStudentProfileTab(student, passedCount, pendingCount, total) {
+      const myHelps = state.helpRequests.filter(h => h.studentId === student.id);
+
+      return `
+        <div class="max-w-2xl mx-auto space-y-5">
+          <div class="bg-navy-800/90 border border-navy-border rounded-3xl p-6 text-center space-y-4 shadow-card">
+            <div class="flex justify-center">${getStudentAvatarHTML(student, 'w-24 h-24', true)}</div>
+            <div>
+              <h2 class="text-xl font-bold text-white">${escapeHtml(student.fullName)}</h2>
+              <p class="text-sm text-gold-400 font-semibold mt-0.5">ชื่อเล่น: ${escapeHtml(student.nickname)}</p>
+              <div class="flex items-center justify-center gap-2 mt-2">
+                <span class="px-3 py-0.5 rounded-full bg-white text-navy-950 text-xs font-bold">${escapeHtml(student.id)}</span>
+                <span class="px-3 py-0.5 rounded-full bg-navy-700 border border-navy-border text-slate-200 text-xs font-medium">ทีม ${escapeHtml(student.teamCode)} · ${escapeHtml(getTeamName(student.teamCode))}</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 pt-2">
+              <div class="bg-navy-900/70 rounded-2xl p-3 border border-white/10">
+                <p class="text-lg font-bold text-emeraldBadge-text">${passedCount}</p>
+                <p class="text-[11px] text-slate-400">ได้ตราแล้ว</p>
+              </div>
+              <div class="bg-navy-900/70 rounded-2xl p-3 border border-white/10">
+                <p class="text-lg font-bold text-gold-400">${pendingCount}</p>
+                <p class="text-[11px] text-slate-400">รอรับรอง</p>
+              </div>
+              <div class="bg-navy-900/70 rounded-2xl p-3 border border-white/10">
+                <p class="text-lg font-bold text-white">${total}</p>
+                <p class="text-[11px] text-slate-400">ด่านทั้งหมด</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+              <button onclick="openChangeAvatarModal()" class="min-h-[46px] px-4 py-2.5 rounded-2xl bg-navy-700 hover:bg-navy-600 border border-navy-border text-white text-sm font-bold transition">
+                📷 เปลี่ยนรูปโปรไฟล์
+              </button>
+              <button onclick="openStudentHelpModal()" class="min-h-[46px] px-4 py-2.5 rounded-2xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/50 text-rose-200 text-sm font-bold transition">
+                🆘 ขอความช่วยเหลือพี่เลี้ยง
+              </button>
+            </div>
+          </div>
+
+          <!-- Team Mentor(s) Card -->
+          ${renderStudentTeamMentorsCard(student.teamCode)}
+
+          <!-- Help Request History -->
+          <div class="bg-navy-800/80 border border-navy-border rounded-3xl p-5 space-y-3">
+            <h3 class="text-sm font-bold text-white">💬 ประวัติการขอความช่วยเหลือ (${myHelps.length})</h3>
+            ${myHelps.length > 0 ? myHelps.map(h => `
+              <div class="bg-navy-900/80 border border-white/10 rounded-2xl p-3.5 space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="font-bold text-gold-400">${escapeHtml(h.category)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${h.status === 'resolved' ? 'bg-emeraldBadge-bg text-emeraldBadge-text' : 'bg-rose-500/20 text-rose-300'}">
+                    ${h.status === 'resolved' ? '✓ พี่เลี้ยงตอบแล้ว' : '⏳ รอพี่เลี้ยงตอบ'}
+                  </span>
+                </div>
+                <p class="text-xs text-slate-200">${escapeHtml(h.message)}</p>
+                ${h.mentorReply ? `<p class="text-xs text-emeraldBadge-text bg-emeraldBadge-bg/40 rounded-xl px-3 py-2 mt-1">💬 พี่เลี้ยง: ${escapeHtml(h.mentorReply)}</p>` : ''}
+                <p class="text-[10px] text-slate-500">${escapeHtml(h.createdAt)}</p>
+              </div>
+            `).join('') : '<p class="text-xs text-slate-400 text-center py-3">ยังไม่มีรายการขอความช่วยเหลือ</p>'}
+          </div>
+
+          <div class="flex gap-3">
+            <button onclick="syncFromGoogleSheet(false, true)" class="flex-1 min-h-[48px] rounded-2xl bg-navy-700 hover:bg-navy-600 border border-navy-border text-slate-200 text-sm font-bold transition">
+              🔄 ซิงก์ข้อมูลล่าสุด
+            </button>
+            <button onclick="logoutStudent()" class="flex-1 min-h-[48px] rounded-2xl bg-navy-900 hover:bg-rose-950/60 border border-rose-500/40 text-rose-300 text-sm font-bold transition">
+              🚪 ${escapeHtml(t('logoutBtn'))}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- Student Modals: Checkpoint Submission, Change Avatar, Request Help ---
+    function openCheckpointModal(templateId) {
+      const student = getActiveStudent();
+      if (!student) {
+        showToast('กรุณาเข้าสู่ระบบนักเรียนใหม่อีกครั้ง', 'error');
+        return;
+      }
+      const targetId = String(templateId);
+      const cp = getStudentFullCheckpoints(student).find(c => String(c.id) === targetId);
+      if (!cp) {
+        showToast('ไม่พบข้อมูลด่านกิจกรรม กรุณากดซิงก์ข้อมูลล่าสุด', 'error');
+        return;
+      }
+
+      isUploadingDraftImages = false;
+      draftUploadImages = cp.images.map(i => ({ ...i }));
+
+      const statusBanner = cp.status === 'passed'
+        ? `<div class="bg-emeraldBadge-bg/70 border border-emeraldBadge-border rounded-2xl p-3 text-xs text-emeraldBadge-text font-medium">🏅 ได้รับตราประทับเรียบร้อยแล้ว ${cp.approvedBy ? `โดย ${escapeHtml(cp.approvedBy)} (${escapeHtml(cp.approvedAt)})` : ''}</div>`
+        : cp.status === 'pending'
+          ? `<div class="bg-gold-darkBg/80 border border-gold-darkBorder rounded-2xl p-3 text-xs text-gold-400 font-medium">⏳ ส่งงานแล้ว กำลังรอพี่เลี้ยงในทีมตรวจสอบและประทับตรารับรอง</div>`
+          : '';
+
+      openModal(
+        `ด่าน ${cp.order}: ${cp.title}`,
+        `
+          <form onsubmit="submitStudentCheckpoint(event, '${safeJsArg(cp.id)}')" class="space-y-4">
+            ${statusBanner}
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">📝 บันทึกกิจกรรม / สิ่งที่ได้เรียนรู้</label>
+              <textarea id="cp-note-input" rows="5" placeholder="พิมพ์รายละเอียดกิจกรรม ความประทับใจ หรือคำตอบของคุณที่นี่..."
+                class="w-full rounded-2xl bg-navy-900 border border-navy-border p-3.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-400 transition">${escapeHtml(cp.note)}</textarea>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-xs font-semibold text-slate-300">🖼️ แนบรูปภาพผลงาน (สูงสุด 6 รูป · แยกโฟลเดอร์ Drive รายบุคคล)</label>
+                <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-blue-500/20 hover:bg-blue-500/35 border border-blue-400/50 text-blue-200 text-xs font-bold transition shrink-0">
+                  + เพิ่มรูปภาพ
+                  <input id="cp-file-input" type="file" accept="image/*" multiple class="sr-only" onchange="handleCheckpointImagesSelected(event)" />
+                </label>
+              </div>
+              <div id="cp-image-preview-grid" class="grid grid-cols-3 gap-2.5"></div>
+              <p id="cp-upload-status" class="hidden text-xs text-gold-400"></p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+              <button type="button" onclick="saveStudentCheckpointDraft('${safeJsArg(cp.id)}')"
+                class="sm:w-2/5 min-h-[48px] py-3 rounded-2xl bg-navy-700 hover:bg-navy-600 border border-navy-border text-white font-bold text-sm transition">
+                💾 บันทึกฉบับร่าง
+              </button>
+              <button id="cp-submit-btn" type="submit"
+                class="sm:w-3/5 min-h-[48px] py-3 rounded-2xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-sm shadow-glowGold transition">
+                🚀 ส่งให้พี่เลี้ยงรับรอง
+              </button>
+            </div>
+          </form>
+        `,
+        `${cp.phase} · ${cp.subtitle} · สมุดหน้า ${cp.page}`
+      );
+      renderDraftImageGrid();
+    }
+
+    function renderDraftImageGrid() {
+      const grid = document.getElementById('cp-image-preview-grid');
+      if (!grid) return;
+      if (draftUploadImages.length === 0) {
+        grid.innerHTML = `<div class="col-span-3 rounded-2xl border border-dashed border-white/15 bg-navy-900/50 p-4 text-center text-xs text-slate-400">ยังไม่มีรูปภาพที่แนบ (สามารถส่งเฉพาะข้อความ หรือเพิ่มรูปภาพประกอบได้)</div>`;
+        return;
+      }
+      grid.innerHTML = draftUploadImages.map((img, i) => `
+        <div class="relative aspect-square rounded-2xl overflow-hidden border border-navy-border bg-navy-900">
+          <img src="${escapeHtml(img.url)}" onclick="openLightbox('${escapeHtml(img.url)}')" class="w-full h-full object-cover cursor-pointer" />
+          <button type="button" onclick="removeDraftImage(${i})" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/75 text-white text-xs flex items-center justify-center hover:bg-rose-600 transition">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function removeDraftImage(index) {
+      draftUploadImages.splice(index, 1);
+      renderDraftImageGrid();
+    }
+
+    async function handleCheckpointImagesSelected(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      const student = getActiveStudent();
+      const statusEl = document.getElementById('cp-upload-status');
+
+      const remainingSlots = 6 - draftUploadImages.length;
+      if (remainingSlots <= 0) {
+        showToast('แนบรูปภาพได้สูงสุด 6 รูปต่อด่านครับ', 'gold');
+        return;
+      }
+
+      const selected = files.slice(0, remainingSlots);
+      isUploadingDraftImages = true;
+      const submitBtn = document.getElementById('cp-submit-btn');
+      if (submitBtn) submitBtn.disabled = true;
+      if (statusEl) {
+        statusEl.textContent = `⏳ กำลังอัปโหลด ${selected.length} รูปไปยังโฟลเดอร์ Google Drive ของคุณ...`;
+        statusEl.classList.remove('hidden');
+      }
+
+      for (const file of selected) {
+        try {
+          const compressed = await compressImageFile(file);
+          const safeName = `cp_${Date.now()}_${Math.floor(Math.random() * 1000)}.jpg`;
+          const res = await uploadImageToDrive(student, compressed, safeName);
+          draftUploadImages.push({
+            url: res.fileUrl,
+            name: safeName,
+            uploadedAt: formatDateTimeNow(),
+          });
+          renderDraftImageGrid();
+        } catch (err) {
+          showToast('เกิดข้อผิดพลาดในการประมวลผลรูปภาพ', 'error');
+        }
+      }
+
+      isUploadingDraftImages = false;
+      if (submitBtn) submitBtn.disabled = false;
+      if (statusEl) statusEl.classList.add('hidden');
+      event.target.value = '';
+    }
+
+    function upsertStudentCheckpoint(student, templateId, note, images, newStatus) {
+      if (!Array.isArray(student.checkpoints)) student.checkpoints = [];
+      const targetId = String(templateId);
+      let entry = student.checkpoints.find(c => String(c.templateId != null ? c.templateId : c.id) === targetId);
+      if (!entry) {
+        entry = { templateId: targetId, status: 'locked', note: '', images: [] };
+        student.checkpoints.push(entry);
+      } else {
+        entry.templateId = targetId;
+      }
+      entry.note = note;
+      entry.images = images;
+      entry.updatedAt = formatDateTimeNow();
+      if (newStatus) entry.status = newStatus;
+    }
+
+    function saveStudentCheckpointDraft(templateId) {
+      if (isUploadingDraftImages) {
+        showToast('กรุณารอสักครู่ กำลังอัปโหลดรูปภาพอยู่ครับ', 'gold');
+        return;
+      }
+      const student = getActiveStudent();
+      if (!student) return;
+      const note = (document.getElementById('cp-note-input')?.value || '').trim();
+      upsertStudentCheckpoint(student, templateId, note, draftUploadImages.slice(), null);
+      persistState();
+      closeModal();
+      render();
+      showToast('บันทึกฉบับร่างเรียบร้อยแล้ว', 'success');
+    }
+
+    function submitStudentCheckpoint(e, templateId) {
+      e.preventDefault();
+      if (isUploadingDraftImages) {
+        showToast('กรุณารอให้อัปโหลดรูปภาพเสร็จก่อนกดส่งงานครับ', 'gold');
+        return;
+      }
+      const student = getActiveStudent();
+      if (!student) return;
+      const note = (document.getElementById('cp-note-input')?.value || '').trim();
+      if (!note && draftUploadImages.length === 0) {
+        showToast('กรุณาพิมพ์ข้อความหรือแนบรูปภาพอย่างน้อย 1 อย่างก่อนส่งงานครับ', 'gold');
+        return;
+      }
+      upsertStudentCheckpoint(student, templateId, note, draftUploadImages.slice(), 'pending');
+      persistState();
+      closeModal();
+      render();
+      showToast('ส่งงานให้พี่เลี้ยงรับรองเรียบร้อยแล้ว! 🎉', 'success');
+    }
+
+    function openChangeAvatarModal() {
+      const student = getActiveStudent();
+      if (!student) return;
+      openModal('📷 เปลี่ยนรูปโปรไฟล์', `
+        <div class="space-y-4 text-center">
+          <div class="flex justify-center">${getStudentAvatarHTML(student, 'w-24 h-24')}</div>
+          <p class="text-xs text-slate-300">เลือกรูปภาพใหม่จากเครื่องของคุณ (ระบบจะบันทึกไว้ในโฟลเดอร์ Google Drive ส่วนตัวของคุณ)</p>
+          <p id="avatar-upload-status" class="hidden text-xs text-gold-400 font-medium"></p>
+          <div class="flex flex-col gap-2.5">
+            <label class="cursor-pointer w-full min-h-[48px] py-3 rounded-2xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-sm flex items-center justify-center transition">
+              📤 เลือกรูปภาพจากเครื่อง
+              <input type="file" accept="image/*" class="sr-only" onchange="handleAvatarFileChange(event)" />
+            </label>
+            ${student.avatarUrl ? `
+              <button type="button" onclick="resetStudentAvatar()" class="w-full min-h-[44px] py-2.5 rounded-2xl bg-navy-700 hover:bg-navy-600 border border-white/10 text-slate-200 text-xs font-bold transition">
+                🌱 ใช้รูปมาสคอตน้องต้นกล้าแทน
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `);
+    }
+
+    async function handleAvatarFileChange(event) {
+      const file = event.target.files && event.target.files[0];
+      const student = getActiveStudent();
+      if (!file || !student) return;
+
+      const statusEl = document.getElementById('avatar-upload-status');
+      if (statusEl) {
+        statusEl.textContent = '⏳ กำลังอัปโหลดรูปโปรไฟล์...';
+        statusEl.classList.remove('hidden');
+      }
+
+      try {
+        const compressed = await compressImageFile(file, 512, 0.8);
+        const res = await uploadImageToDrive(student, compressed, `avatar_${Date.now()}.jpg`);
+        student.avatarUrl = res.fileUrl;
+        persistState();
+        closeModal();
+        render();
+        showToast('เปลี่ยนรูปโปรไฟล์เรียบร้อยแล้ว!', 'success');
+      } catch (err) {
+        showToast('อัปโหลดรูปโปรไฟล์ไม่สำเร็จ', 'error');
+      }
+    }
+
+    function resetStudentAvatar() {
+      const student = getActiveStudent();
+      if (!student) return;
+      student.avatarUrl = '';
+      persistState();
+      closeModal();
+      render();
+      showToast('สลับกลับไปใช้รูปมาสคอตน้องต้นกล้าแล้ว', 'info');
+    }
+
+    function openStudentHelpModal() {
+      const student = getActiveStudent();
+      if (!student) return;
+      const teamMentors = getMentorsForTeam(student.teamCode);
+      const mentorStripHTML = teamMentors.length > 0
+        ? `
+          <div class="flex flex-wrap gap-2 bg-navy-900/70 border border-white/10 rounded-2xl p-3">
+            ${teamMentors.map(m => `
+              <div class="flex items-center gap-2 pr-2">
+                ${getMentorAvatarHTML(m, 'w-9 h-9', false, true)}
+                <div class="leading-tight">
+                  <p class="text-xs font-bold text-white">${escapeHtml(getMentorNickname(m))}</p>
+                  <p class="text-[10px] text-emeraldBadge-text">พี่เลี้ยงทีม ${escapeHtml(student.teamCode)}</p>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `
+        : '';
+
+      openModal('🆘 ขอความช่วยเหลือพี่เลี้ยง', `
+        <form onsubmit="submitStudentHelpRequest(event)" class="space-y-4">
+          <p class="text-xs text-slate-300">คำขอของคุณจะถูกส่งไปยังพี่เลี้ยงที่ดูแลทีม <strong class="text-gold-400">${escapeHtml(student.teamCode)} (${escapeHtml(getTeamName(student.teamCode))})</strong> โดยตรง</p>
+          ${mentorStripHTML}
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">หัวข้อที่ต้องการความช่วยเหลือ</label>
+            <select id="help-category" class="w-full min-h-[46px] rounded-2xl bg-navy-900 border border-navy-border px-3.5 text-sm text-white focus:outline-none focus:border-gold-400">
+              <option value="สอบถามเรื่องกิจกรรม / ด่าน">สอบถามเรื่องกิจกรรม / ด่าน</option>
+              <option value="ปัญหาการส่งงาน / อัปโหลดรูป">ปัญหาการส่งงาน / อัปโหลดรูป</option>
+              <option value="ปรึกษาโปรเจกต์ทีม">ปรึกษาโปรเจกต์ทีม</option>
+              <option value="เหตุด่วน / สุขภาพ / อื่นๆ">เหตุด่วน / สุขภาพ / อื่นๆ</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">รายละเอียด</label>
+            <textarea id="help-message" rows="4" required placeholder="พิมพ์เรื่องที่ต้องการให้พี่เลี้ยงช่วย..."
+              class="w-full rounded-2xl bg-navy-900 border border-navy-border p-3.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-400"></textarea>
+          </div>
+          <button type="submit" class="w-full min-h-[48px] py-3 rounded-2xl bg-rose-500 hover:bg-rose-400 text-white font-bold text-sm transition">
+            📨 ส่งคำขอความช่วยเหลือ
+          </button>
+        </form>
+      `);
+    }
+
+    function submitStudentHelpRequest(e) {
+      e.preventDefault();
+      const student = getActiveStudent();
+      if (!student) return;
+      const category = document.getElementById('help-category')?.value || 'ทั่วไป';
+      const message = (document.getElementById('help-message')?.value || '').trim();
+      if (!message) return;
+
+      state.helpRequests.unshift({
+        id: 'HELP-' + Date.now(),
+        studentId: student.id,
+        studentName: `${student.fullName} (${student.nickname})`,
+        teamCode: student.teamCode,
+        category,
+        message,
+        status: 'open',
+        mentorReply: '',
+        createdAt: formatDateTimeNow(),
+      });
+      persistState();
+      closeModal();
+      render();
+      showToast('ส่งคำขอความช่วยเหลือถึงพี่เลี้ยงแล้ว!', 'success');
+    }
+
+    // =========================================================================
+    // 10. MENTOR (APPROVER) VIEW — STRICTLY SCOPED TO ASSIGNED TEAMS ONLY
+    // =========================================================================
+    function renderMentorView(root) {
+      const mentor = getActiveMentor();
+      if (!mentor) {
+        state.mentorLoggedIn = false;
+        render();
+        return;
+      }
+
+      const mentorTeams = Array.isArray(mentor.teams) ? mentor.teams : [];
+      const hasAssignedTeams = mentorTeams.length > 0;
+
+      // กรองเฉพาะนักเรียนในทีมที่พี่เลี้ยงดูแลเท่านั้น
+      const assignedStudents = state.students.filter(s => isMentorAssignedToTeam(mentor, s.teamCode));
+      const openHelpRequests = state.helpRequests.filter(h =>
+        h.status === 'open' && isMentorAssignedToTeam(mentor, h.teamCode)
+      );
+
+      const totalPending = assignedStudents.reduce((sum, s) => {
+        return sum + getStudentFullCheckpoints(s).filter(c => c.status === 'pending').length;
+      }, 0);
+
+      const q = (state.mentorSearch || '').trim().toLowerCase();
+      const filteredStudents = assignedStudents.filter(s => {
+        const cps = getStudentFullCheckpoints(s);
+        const hasPending = cps.some(c => c.status === 'pending');
+        if (state.mentorFilter === 'pending' && !hasPending) return false;
+        if (q) {
+          const hay = `${s.id} ${s.fullName} ${s.nickname} ${s.teamCode} ${getTeamName(s.teamCode)}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      // จัดกลุ่มตามทีมที่ดูแล
+      const teamGroups = {};
+      filteredStudents.forEach(s => {
+        if (!teamGroups[s.teamCode]) teamGroups[s.teamCode] = [];
+        teamGroups[s.teamCode].push(s);
+      });
+
+      const teamSectionsHTML = Object.keys(teamGroups).map(teamCode => {
+        const members = teamGroups[teamCode];
+        const cardsHTML = members.map(s => {
+          const cps = getStudentFullCheckpoints(s);
+          const pendingNum = cps.filter(c => c.status === 'pending').length;
+          const passedNum = cps.filter(c => c.status === 'passed').length;
+
+          return `
+            <button onclick="openMentorReviewModal('${escapeHtml(s.id)}')"
+              class="w-full text-left bg-navy-700/80 hover:bg-navy-700 border border-navy-border hover:border-gold-400/70 rounded-2xl p-4 flex items-center justify-between gap-3 transition">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="relative shrink-0">
+                  ${getStudentAvatarHTML(s, 'w-12 h-12', false, true)}
+                  <span class="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center border border-navy-900 ${pendingNum > 0 ? 'bg-blue-500 text-white' : 'bg-emerald-500 text-navy-950'}">
+                    ${pendingNum > 0 ? '🕒' : '✓'}
+                  </span>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-sm sm:text-base font-bold text-white truncate">${escapeHtml(s.fullName)} (${escapeHtml(s.nickname)})</p>
+                  <p class="text-xs text-slate-400 truncate">${escapeHtml(s.id)} · รับรองแล้ว ${passedNum}/${cps.length} ด่าน</p>
+                </div>
+              </div>
+              <div class="shrink-0">
+                ${pendingNum > 0
+                  ? `<span class="px-3 py-1 rounded-full bg-blue-500/25 border border-blue-400/40 text-blue-200 text-xs font-bold">รอ ${pendingNum}</span>`
+                  : `<span class="px-3 py-1 rounded-full bg-navy-800 border border-white/10 text-slate-400 text-xs">ครบแล้ว</span>`}
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="space-y-2.5">
+            <div class="flex items-center gap-2 pt-1">
+              <span class="px-3 py-0.5 rounded-full bg-white text-navy-950 text-xs font-extrabold">${escapeHtml(teamCode)}</span>
+              <span class="text-sm font-bold text-white">${escapeHtml(getTeamName(teamCode))}</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">${cardsHTML}</div>
+          </div>
+        `;
+      }).join('');
+
+      root.innerHTML = `
+        <div class="max-w-4xl mx-auto space-y-5">
+          <!-- Mentor Header -->
+          <section class="flex items-center justify-between gap-4">
+            <div class="space-y-1.5 min-w-0">
+              <p class="text-xs text-slate-400 font-medium">${t('mentorModeLabel')}</p>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-white truncate">${escapeHtml(mentor.nameTh)}</h2>
+              ${mentor.nickname ? `<p class="text-xs sm:text-sm text-gold-400 font-semibold">ชื่อเล่นที่แสดงให้นักเรียนเห็น: ${escapeHtml(mentor.nickname)}</p>` : ''}
+              <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                <span class="px-3 py-0.5 rounded-full bg-white text-navy-950 text-xs font-bold">${t('mentorBadge')}</span>
+                <span class="px-3 py-0.5 rounded-full bg-navy-700/90 border border-navy-border text-slate-200 text-xs font-medium">
+                  ${t('teamPrefix')} ${hasAssignedTeams ? escapeHtml(mentorTeams.join(', ')) : 'ยังไม่ได้กำหนดทีม'}
+                </span>
+                <button onclick="openChangeMentorAvatarModal()" class="px-3 py-0.5 rounded-full bg-gold-darkBg hover:bg-gold-500/30 border border-gold-darkBorder text-gold-400 text-xs font-bold transition">
+                  📷 เปลี่ยนรูปโปรไฟล์
+                </button>
+              </div>
+            </div>
+            ${getMentorAvatarHTML(mentor, 'w-16 h-16 sm:w-20 sm:h-20', true)}
+          </section>
+
+          <!-- Filter Bar & Action Buttons -->
+          <section class="flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="setMentorFilter('pending')"
+                class="min-h-[42px] px-4 py-2 rounded-full text-xs sm:text-sm font-bold flex items-center gap-2 border transition ${state.mentorFilter === 'pending' ? 'bg-emeraldBadge-bg border-emeraldBadge-border text-emeraldBadge-text' : 'bg-navy-800 border-navy-border text-slate-300'}">
+                <span>${state.mentorFilter === 'pending' ? '●' : '○'}</span>
+                <span>${t('filterPending')} ${totalPending}</span>
+              </button>
+              <button onclick="setMentorFilter('all')"
+                class="min-h-[42px] px-4 py-2 rounded-full text-xs sm:text-sm font-bold flex items-center gap-2 border transition ${state.mentorFilter === 'all' ? 'bg-emeraldBadge-bg border-emeraldBadge-border text-emeraldBadge-text' : 'bg-navy-800 border-navy-border text-slate-300'}">
+                <span>${state.mentorFilter === 'all' ? '●' : '○'}</span>
+                <span>${t('filterAll')} ${assignedStudents.length} ${t('peopleUnit')}</span>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button onclick="openMentorHelpRequestsModal()" class="relative min-h-[42px] px-3.5 py-2 rounded-full bg-navy-800 hover:bg-navy-700 border border-rose-400/50 text-rose-200 text-xs font-bold flex items-center gap-1.5 transition">
+                <span>🆘 ขอความช่วยเหลือ</span>
+                ${openHelpRequests.length > 0 ? `<span class="px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px]">${openHelpRequests.length}</span>` : ''}
+              </button>
+              <button onclick="openMentorHistoryModal()" title="ประวัติการรับรอง" class="w-10 h-10 rounded-full bg-navy-800 hover:bg-navy-700 border border-navy-border text-slate-200 flex items-center justify-center transition">
+                🕒
+              </button>
+            </div>
+          </section>
+
+          <!-- Search Box -->
+          <div>
+            <input id="mentor-search-input" type="search" value="${escapeHtml(state.mentorSearch)}" oninput="setMentorSearch(this.value)"
+              placeholder="${escapeHtml(t('searchPlaceholder'))}"
+              class="w-full min-h-[48px] rounded-2xl bg-navy-900/90 border border-navy-border px-4 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-gold-400 transition" />
+          </div>
+
+          <!-- Grouped Student List -->
+          <section class="space-y-4">
+            ${!hasAssignedTeams ? `
+              <div class="bg-gold-darkBg/70 border border-gold-darkBorder rounded-3xl p-8 text-center">
+                <p class="text-sm text-gold-400 font-bold">ยังไม่ได้รับมอบหมายทีมที่ดูแล</p>
+                <p class="text-xs text-slate-300 mt-1">พี่เลี้ยงสามารถตรวจและรับรองงานได้เฉพาะนักเรียนในทีมที่ดูแลเท่านั้น กรุณาติดต่อผู้ดูแลระบบเพื่อกำหนดทีม</p>
+              </div>
+            ` : (teamSectionsHTML || `
+              <div class="bg-navy-800/60 border border-white/10 rounded-3xl p-10 text-center">
+                <p class="text-sm text-slate-300 font-medium">ไม่พบรายการที่ตรงกับเงื่อนไขในทีมที่คุณดูแล</p>
+                <p class="text-xs text-slate-500 mt-1">ลองสลับตัวกรองเป็น "ทั้งหมด" หรือล้างคำค้นหา</p>
+              </div>
+            `)}
+          </section>
+
+          <!-- Logout Button -->
+          <div class="pt-4">
+            <button onclick="logoutMentor()" class="w-full min-h-[50px] py-3 rounded-2xl bg-navy-800 hover:bg-navy-700 border border-navy-border text-white font-bold text-sm flex items-center justify-center gap-2 transition">
+              <span>🚪</span>
+              <span>${t('logoutBtn')}</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function setMentorFilter(f) {
+      state.mentorFilter = f;
+      render();
+    }
+
+    function setMentorSearch(val) {
+      state.mentorSearch = val;
+      render();
+      const el = document.getElementById('mentor-search-input');
+      if (el) {
+        el.focus();
+        el.setSelectionRange(val.length, val.length);
+      }
+    }
+
+    function openMentorReviewModal(studentId) {
+      const mentor = getActiveMentor();
+      const student = state.students.find(s => String(s.id) === String(studentId));
+      if (!student) return;
+
+      if (!isMentorAssignedToTeam(mentor, student.teamCode)) {
+        showToast('คุณสามารถตรวจและรับรองงานได้เฉพาะนักเรียนในทีมที่ดูแลเท่านั้น', 'error');
+        return;
+      }
+
+      const cps = getStudentFullCheckpoints(student);
+      const listHTML = cps.map(cp => {
+        const badge = cp.status === 'passed'
+          ? '<span class="px-2.5 py-0.5 rounded-full bg-emeraldBadge-bg border border-emeraldBadge-border text-emeraldBadge-text text-[11px] font-bold">🏅 รับรองแล้ว</span>'
+          : cp.status === 'pending'
+            ? '<span class="px-2.5 py-0.5 rounded-full bg-gold-darkBg border border-gold-darkBorder text-gold-400 text-[11px] font-bold">⏳ รอรับรอง</span>'
+            : '<span class="px-2.5 py-0.5 rounded-full bg-navy-900 text-slate-500 text-[11px]">ยังไม่ส่ง</span>';
+
+        return `
+          <div class="bg-navy-900/80 border ${cp.status === 'pending' ? 'border-gold-400/60' : 'border-white/10'} rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="text-sm font-bold text-white">ด่าน ${cp.order}: ${escapeHtml(cp.title)}</h4>
+              ${badge}
+            </div>
+            ${cp.note ? `<p class="text-xs text-slate-200 bg-navy-800/80 rounded-xl p-3 whitespace-pre-wrap">${escapeHtml(cp.note)}</p>` : '<p class="text-xs text-slate-500 italic">ไม่มีข้อความบันทึก</p>'}
+            ${cp.images.length > 0 ? `
+              <div class="flex gap-2 overflow-x-auto py-1">
+                ${cp.images.map(img => `
+                  <img src="${escapeHtml(img.url)}" onclick="openLightbox('${escapeHtml(img.url)}', '${escapeHtml(student.nickname)} — ${escapeHtml(cp.title)}')" class="w-16 h-16 rounded-xl object-cover border border-white/20 cursor-pointer shrink-0 hover:scale-105 transition" />
+                `).join('')}
+              </div>
+            ` : ''}
+            ${cp.status !== 'passed' ? `
+              <div class="flex gap-2 pt-1">
+                <button onclick="approveStudentCheckpoint('${escapeHtml(student.id)}', '${escapeHtml(cp.id)}')"
+                  class="flex-1 min-h-[40px] py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+                  🏅 ประทับตรารับรอง
+                </button>
+                ${cp.status === 'pending' ? `
+                  <button onclick="returnStudentCheckpoint('${escapeHtml(student.id)}', '${escapeHtml(cp.id)}')"
+                    class="px-3.5 min-h-[40px] py-2 rounded-xl bg-navy-700 hover:bg-rose-900/60 border border-white/10 text-slate-200 text-xs font-semibold transition">
+                    ↩️ ส่งกลับแก้ไข
+                  </button>
+                ` : ''}
+              </div>
+            ` : `<p class="text-[11px] text-emeraldBadge-text/80">รับรองโดย ${escapeHtml(cp.approvedBy || '-')} · ${escapeHtml(cp.approvedAt || '')}</p>`}
+          </div>
+        `;
+      }).join('');
+
+      openModal(
+        `${student.fullName} (${student.nickname})`,
+        `
+          <div class="space-y-3">
+            <div class="flex items-center gap-3.5 bg-navy-900/75 border border-white/10 rounded-2xl p-3.5">
+              ${getStudentAvatarHTML(student, 'w-14 h-14', false, true)}
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-bold text-white truncate">${escapeHtml(student.fullName)}</p>
+                <p class="text-xs text-gold-400 font-semibold">ชื่อเล่น: ${escapeHtml(student.nickname)}</p>
+                <p class="text-[11px] text-slate-400">${escapeHtml(student.id)} · ทีม ${escapeHtml(student.teamCode)} (${escapeHtml(getTeamName(student.teamCode))})</p>
+              </div>
+              ${student.avatarUrl ? `<button type="button" onclick="openLightbox('${escapeHtml(student.avatarUrl)}', '${escapeHtml(student.fullName)} (${escapeHtml(student.nickname)})')" class="px-2.5 py-1.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-white/10 text-[11px] text-slate-200 shrink-0 transition">ดูรูป</button>` : ''}
+            </div>
+            ${student.driveFolderUrl ? `
+              <a href="${escapeHtml(student.driveFolderUrl)}" target="_blank" rel="noopener noreferrer"
+                class="flex items-center justify-center gap-2 w-full py-2.5 rounded-2xl bg-blue-500/20 hover:bg-blue-500/30 border border-blue-400/50 text-blue-200 text-xs font-bold transition">
+                📁 เปิดโฟลเดอร์ Google Drive ของ ${escapeHtml(student.nickname)} ↗
+              </a>
+            ` : ''}
+            ${listHTML}
+          </div>
+        `,
+        `${student.id} · ทีม ${student.teamCode} (${getTeamName(student.teamCode)})`
+      );
+    }
+
+    function openChangeMentorAvatarModal() {
+      const mentor = getActiveMentor();
+      if (!mentor) return;
+      openModal('📷 เปลี่ยนรูปโปรไฟล์พี่เลี้ยง', `
+        <div class="space-y-4 text-center">
+          <div class="flex justify-center">${getMentorAvatarHTML(mentor, 'w-24 h-24')}</div>
+          <p class="text-xs text-slate-300 leading-relaxed">รูปโปรไฟล์นี้จะแสดงให้นักเรียนในทีมที่คุณดูแลเห็น เพื่อให้นักเรียนจำหน้าพี่เลี้ยงของกลุ่มตัวเองได้ง่ายขึ้น</p>
+          <p id="mentor-avatar-upload-status" class="hidden text-xs text-gold-400 font-medium"></p>
+          <div class="flex flex-col gap-2.5">
+            <label class="cursor-pointer w-full min-h-[48px] py-3 rounded-2xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-sm flex items-center justify-center transition">
+              📤 เลือกรูปโปรไฟล์ใหม่จากเครื่อง
+              <input type="file" accept="image/*" class="sr-only" onchange="handleMentorAvatarFileChange(event)" />
+            </label>
+            ${mentor.avatarUrl ? `
+              <button type="button" onclick="resetMentorAvatar()" class="w-full min-h-[44px] py-2.5 rounded-2xl bg-navy-700 hover:bg-navy-600 border border-white/10 text-slate-200 text-xs font-bold transition">
+                🌱 ใช้รูปมาสคอตพี่เลี้ยงแทน
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `);
+    }
+
+    async function handleMentorAvatarFileChange(event) {
+      const file = event.target.files && event.target.files[0];
+      const mentor = getActiveMentor();
+      if (!file || !mentor) return;
+
+      const statusEl = document.getElementById('mentor-avatar-upload-status');
+      if (statusEl) {
+        statusEl.textContent = '⏳ กำลังอัปโหลดรูปโปรไฟล์พี่เลี้ยง...';
+        statusEl.classList.remove('hidden');
+      }
+
+      try {
+        const compressed = await compressImageFile(file, 512, 0.8);
+        const res = await uploadMentorAvatarToDrive(mentor, compressed, `mentor_avatar_${Date.now()}.jpg`);
+        mentor.avatarUrl = res.fileUrl;
+        persistState();
+        closeModal();
+        render();
+        showToast('เปลี่ยนรูปโปรไฟล์พี่เลี้ยงเรียบร้อยแล้ว!', 'success');
+      } catch (err) {
+        showToast('อัปโหลดรูปโปรไฟล์ไม่สำเร็จ', 'error');
+      }
+    }
+
+    function resetMentorAvatar() {
+      const mentor = getActiveMentor();
+      if (!mentor) return;
+      mentor.avatarUrl = '';
+      persistState();
+      closeModal();
+      render();
+      showToast('สลับกลับไปใช้รูปมาสคอตพี่เลี้ยงแล้ว', 'info');
+    }
+
+    function approveStudentCheckpoint(studentId, templateId) {
+      const mentor = getActiveMentor();
+      const student = state.students.find(s => String(s.id) === String(studentId));
+      const tpl = state.checkpointTemplates.find(c => String(c.id) === String(templateId));
+      if (!student || !tpl) return;
+
+      if (!isMentorAssignedToTeam(mentor, student.teamCode)) {
+        showToast('ไม่มีสิทธิ์รับรอง: นักเรียนคนนี้ไม่ได้อยู่ในทีมที่คุณดูแล', 'error');
+        return;
+      }
+
+      if (!Array.isArray(student.checkpoints)) student.checkpoints = [];
+      const targetId = String(templateId);
+      let entry = student.checkpoints.find(c => String(c.templateId != null ? c.templateId : c.id) === targetId);
+      if (!entry) {
+        entry = { templateId: targetId, status: 'passed', note: '', images: [] };
+        student.checkpoints.push(entry);
+      } else {
+        entry.templateId = targetId;
+      }
+      entry.status = 'passed';
+      entry.approvedBy = mentor.nameTh;
+      entry.approvedAt = formatDateTimeNow();
+
+      state.approvalHistory.unshift({
+        time: formatDateTimeNow(),
+        studentName: `${student.fullName} (${student.nickname})`,
+        task: tpl.title,
+        mentor: mentor.nameTh,
+        teamCode: student.teamCode,
+      });
+
+      persistState();
+      render();
+      openMentorReviewModal(studentId);
+      showToast(`ประทับตรารับรอง "${tpl.title}" ให้ ${student.nickname} แล้ว!`, 'success');
+    }
+
+    function returnStudentCheckpoint(studentId, templateId) {
+      const mentor = getActiveMentor();
+      const student = state.students.find(s => String(s.id) === String(studentId));
+      if (!student) return;
+
+      if (!isMentorAssignedToTeam(mentor, student.teamCode)) {
+        showToast('ไม่มีสิทธิ์ดำเนินการ: นักเรียนคนนี้ไม่ได้อยู่ในทีมที่คุณดูแล', 'error');
+        return;
+      }
+
+      const targetId = String(templateId);
+      const entry = (student.checkpoints || []).find(c => String(c.templateId != null ? c.templateId : c.id) === targetId);
+      if (entry) entry.status = 'locked';
+      persistState();
+      render();
+      openMentorReviewModal(studentId);
+      showToast('ส่งกลับงานให้นักเรียนแก้ไขเรียบร้อยแล้ว', 'gold');
+    }
+
+    function openMentorHelpRequestsModal() {
+      const mentor = getActiveMentor();
+      const list = state.helpRequests.filter(h => isMentorAssignedToTeam(mentor, h.teamCode));
+
+      const itemsHTML = list.map(h => {
+        const stu = state.students.find(s => s.id === h.studentId);
+        return `
+        <div class="bg-navy-900/80 border ${h.status === 'open' ? 'border-rose-400/50' : 'border-white/10'} rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${stu ? getStudentAvatarHTML(stu, 'w-10 h-10', false, true) : ''}
+              <div class="min-w-0">
+                <p class="text-sm font-bold text-white truncate">${escapeHtml(h.studentName)}</p>
+                <p class="text-[11px] text-slate-400">ทีม ${escapeHtml(h.teamCode)} · ${escapeHtml(h.category)} · ${escapeHtml(h.createdAt)}</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${h.status === 'open' ? 'bg-rose-500/20 text-rose-300' : 'bg-emeraldBadge-bg text-emeraldBadge-text'}">
+              ${h.status === 'open' ? 'รอตอบกลับ' : 'แก้ไขแล้ว'}
+            </span>
+          </div>
+          <p class="text-xs text-slate-200 bg-navy-800 rounded-xl p-3">${escapeHtml(h.message)}</p>
+          ${h.status === 'open' ? `
+            <form onsubmit="resolveHelpRequest(event, '${escapeHtml(h.id)}')" class="flex gap-2">
+              <input id="reply-${escapeHtml(h.id)}" type="text" required placeholder="พิมพ์ข้อความตอบกลับนักเรียน..."
+                class="flex-1 rounded-xl bg-navy-800 border border-navy-border px-3 py-2 text-xs text-white focus:outline-none focus:border-gold-400" />
+              <button type="submit" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shrink-0 transition">
+                ส่ง & ปิดเคส
+              </button>
+            </form>
+          ` : `<p class="text-xs text-emeraldBadge-text">💬 ตอบกลับ: ${escapeHtml(h.mentorReply)}</p>`}
+        </div>
+      `;
+      }).join('');
+
+      openModal('🆘 คำขอความช่วยเหลือจากทีมที่ดูแล', itemsHTML || '<p class="text-center text-sm text-slate-400 py-8">ไม่มีคำขอความช่วยเหลือในทีมที่คุณดูแล</p>');
+    }
+
+    function resolveHelpRequest(e, helpId) {
+      e.preventDefault();
+      const mentor = getActiveMentor();
+      const item = state.helpRequests.find(h => h.id === helpId);
+      if (!item) return;
+      if (!isMentorAssignedToTeam(mentor, item.teamCode)) {
+        showToast('คุณสามารถตอบกลับคำขอได้เฉพาะนักเรียนในทีมที่ดูแลเท่านั้น', 'error');
+        return;
+      }
+      const reply = (document.getElementById(`reply-${helpId}`)?.value || '').trim();
+      item.mentorReply = reply || 'พี่เลี้ยงรับทราบและดำเนินการช่วยเหลือแล้ว';
+      item.status = 'resolved';
+      persistState();
+      render();
+      openMentorHelpRequestsModal();
+      showToast('ตอบกลับและปิดเคสเรียบร้อยแล้ว', 'success');
+    }
+
+    function openMentorHistoryModal() {
+      const mentor = getActiveMentor();
+      const list = state.approvalHistory.filter(h => !h.teamCode || isMentorAssignedToTeam(mentor, h.teamCode));
+      const html = list.map(h => `
+        <div class="bg-navy-900/70 border border-white/10 rounded-2xl p-3 flex items-center justify-between gap-2 text-xs">
+          <div>
+            <p class="font-bold text-white">${escapeHtml(h.studentName)}</p>
+            <p class="text-slate-400">${escapeHtml(h.task)} · โดย ${escapeHtml(h.mentor)}</p>
+          </div>
+          <span class="text-[11px] text-slate-400 shrink-0">${escapeHtml(h.time)}</span>
+        </div>
+      `).join('');
+      openModal('🕒 ประวัติการประทับตรารับรอง', html || '<p class="text-center text-sm text-slate-400 py-8">ยังไม่มีประวัติการรับรอง</p>');
+    }
+
+    // =========================================================================
+    // 11. ADMIN VIEW (DASHBOARD + FULL CRUD FOR ALL ENTITIES)
+    // =========================================================================
+    function setAdminTab(tab) {
+      state.adminTab = tab;
+      saveLocalOnly();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderAdminDashboardTab() {
+      const totalStudents = state.students.length;
+      const totalCheckpoints = state.checkpointTemplates.length;
+      const totalPossibleStamps = totalStudents * totalCheckpoints;
+
+      let totalPassed = 0;
+      let totalPending = 0;
+      let completedStudents = 0;
+
+      const studentMetrics = state.students.map(s => {
+        const cps = getStudentFullCheckpoints(s);
+        const passed = cps.filter(c => c.status === 'passed').length;
+        const pending = cps.filter(c => c.status === 'pending').length;
+        const remaining = Math.max(0, totalCheckpoints - passed);
+        const pct = totalCheckpoints > 0 ? Math.round((passed / totalCheckpoints) * 100) : 0;
+        const photoCount = cps.reduce((acc, c) => acc + (Array.isArray(c.images) ? c.images.length : 0), 0);
+
+        totalPassed += passed;
+        totalPending += pending;
+        if (totalCheckpoints > 0 && passed === totalCheckpoints) completedStudents += 1;
+
+        let progressStatus = 'not_started';
+        if (totalCheckpoints > 0 && passed === totalCheckpoints) progressStatus = 'completed';
+        else if (pending > 0) progressStatus = 'pending';
+        else if (passed > 0) progressStatus = 'in_progress';
+
+        return { student: s, cps, passed, pending, remaining, pct, photoCount, progressStatus };
+      });
+
+      const avgPct = totalPossibleStamps > 0 ? Math.round((totalPassed / totalPossibleStamps) * 100) : 0;
+      const openHelpCount = state.helpRequests.filter(h => h.status === 'open').length;
+
+      const teamStatsHTML = state.teams.map(tm => {
+        const members = studentMetrics.filter(m => m.student.teamCode === tm.code);
+        const teamPossible = members.length * totalCheckpoints;
+        const teamPassed = members.reduce((sum, m) => sum + m.passed, 0);
+        const teamPending = members.reduce((sum, m) => sum + m.pending, 0);
+        const teamPct = teamPossible > 0 ? Math.round((teamPassed / teamPossible) * 100) : 0;
+
+        return `
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="px-2 py-0.5 rounded-full bg-white text-navy-950 text-[10px] font-bold shrink-0">${escapeHtml(tm.code)}</span>
+                <span class="font-semibold text-white truncate">${escapeHtml(tm.name)}</span>
+                <span class="text-slate-400 shrink-0">(${members.length} คน)</span>
+              </div>
+              <div class="shrink-0 text-right">
+                <span class="font-bold text-gold-400">${teamPct}%</span>
+                ${teamPending > 0 ? `<span class="text-[10px] text-amber-300 ml-1">· รอ ${teamPending}</span>` : ''}
+              </div>
+            </div>
+            <div class="w-full h-2 rounded-full bg-navy-950 overflow-hidden border border-white/10">
+              <div class="h-full bg-gradient-to-r from-purple-500 via-gold-500 to-emerald-400 rounded-full transition-all duration-500" style="width: ${teamPct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const checkpointStatsHTML = state.checkpointTemplates.map((cp, idx) => {
+        let cpPassed = 0;
+        let cpPending = 0;
+        studentMetrics.forEach(m => {
+          const item = m.cps.find(c => c.id === cp.id);
+          if (item && item.status === 'passed') cpPassed += 1;
+          else if (item && item.status === 'pending') cpPending += 1;
+        });
+        const passedPct = totalStudents > 0 ? Math.round((cpPassed / totalStudents) * 100) : 0;
+        const pendingPct = totalStudents > 0 ? Math.round((cpPending / totalStudents) * 100) : 0;
+
+        return `
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <p class="text-slate-200 font-medium truncate">
+                <span class="text-gold-400 font-bold">ด่าน ${idx + 1}:</span> ${escapeHtml(cp.title)}
+              </p>
+              <span class="text-[11px] shrink-0 text-slate-300">
+                <span class="text-emeraldBadge-text font-bold">${cpPassed}</span>/${totalStudents}
+                ${cpPending > 0 ? `<span class="text-gold-400 ml-1">(รอ ${cpPending})</span>` : ''}
+              </span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-navy-950 overflow-hidden border border-white/10 flex">
+              <div class="h-full bg-emerald-400 transition-all duration-500" style="width: ${passedPct}%"></div>
+              <div class="h-full bg-gold-500 transition-all duration-500" style="width: ${pendingPct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const dashQuery = (state.adminDashboardSearch || '').trim().toLowerCase();
+      const filteredMetrics = studentMetrics.filter(m => {
+        if (state.adminDashboardTeamFilter !== 'all' && m.student.teamCode !== state.adminDashboardTeamFilter) return false;
+        if (state.adminDashboardStatusFilter !== 'all' && m.progressStatus !== state.adminDashboardStatusFilter) return false;
+        if (dashQuery) {
+          const hay = `${m.student.id} ${m.student.fullName} ${m.student.nickname} ${m.student.teamCode} ${getTeamName(m.student.teamCode)}`.toLowerCase();
+          if (!hay.includes(dashQuery)) return false;
+        }
+        return true;
+      }).sort((a, b) => b.pct - a.pct || b.pending - a.pending);
+
+      const teamFilterOpts = state.teams.map(tm => `
+        <option value="${escapeHtml(tm.code)}" ${state.adminDashboardTeamFilter === tm.code ? 'selected' : ''}>ทีม ${escapeHtml(tm.code)} · ${escapeHtml(tm.name)}</option>
+      `).join('');
+
+      const studentProgressRowsHTML = filteredMetrics.map(m => {
+        const s = m.student;
+        const cpPills = m.cps.map(cp => {
+          const pillStyle = cp.status === 'passed'
+            ? 'bg-emeraldBadge-bg border-emeraldBadge-border text-emeraldBadge-text'
+            : cp.status === 'pending'
+              ? 'bg-gold-darkBg border-gold-400 text-gold-400'
+              : 'bg-navy-900 border-white/15 text-slate-500';
+          return `
+            <button onclick="openAdminStudentCheckpointsModal('${escapeHtml(s.id)}')" title="ด่าน ${cp.order}: ${escapeHtml(cp.title)}"
+              class="h-7 min-w-[28px] px-2 rounded-lg border text-[11px] font-bold flex items-center justify-center gap-0.5 transition hover:scale-105 ${pillStyle}">
+              <span>${cp.order}</span>
+              ${cp.status === 'passed' ? '<span class="text-[9px]">✓</span>' : cp.status === 'pending' ? '<span class="text-[9px]">⏳</span>' : ''}
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-navy-800/90 border border-navy-border rounded-2xl p-4 space-y-3 hover:border-purple-400/60 transition">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                ${getStudentAvatarHTML(s, 'w-11 h-11')}
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="px-2 py-0.5 rounded-full bg-white text-navy-950 text-[10px] font-bold">${escapeHtml(s.id)}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-navy-900 border border-navy-border text-slate-200 text-[10px] font-medium">${escapeHtml(s.teamCode)} · ${escapeHtml(getTeamName(s.teamCode))}</span>
+                    ${m.progressStatus === 'completed' ? '<span class="px-2 py-0.5 rounded-full bg-emeraldBadge-bg border border-emeraldBadge-border/60 text-emeraldBadge-text text-[10px] font-bold">🏆 SDR สมบูรณ์</span>' : ''}
+                  </div>
+                  <h4 class="text-sm font-bold text-white truncate mt-1">${escapeHtml(s.fullName)} (${escapeHtml(s.nickname)})</h4>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+                <div class="text-left sm:text-right">
+                  <p class="text-base font-bold ${m.pct === 100 ? 'text-emeraldBadge-text' : 'text-gold-400'} leading-none">${m.pct}%</p>
+                  <p class="text-[11px] text-slate-400 mt-0.5">${m.passed}/${totalCheckpoints} ตรา</p>
+                </div>
+                <button onclick="openAdminStudentCheckpointsModal('${escapeHtml(s.id)}')" class="min-h-[36px] px-3 py-1.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/35 border border-purple-400/50 text-purple-200 text-xs font-semibold transition">
+                  🏅 ดู/จัดการ
+                </button>
+              </div>
+            </div>
+
+            <div class="w-full h-2 rounded-full bg-navy-950 overflow-hidden border border-white/10">
+              <div class="h-full ${m.pct === 100 ? 'bg-emerald-400' : 'bg-gradient-to-r from-gold-500 to-emerald-400'} rounded-full transition-all duration-500" style="width: ${m.pct}%"></div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1">
+              <div class="flex flex-wrap items-center gap-1.5">${cpPills}</div>
+              <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
+                <span class="text-emeraldBadge-text font-medium">ผ่าน ${m.passed}</span>
+                <span>·</span>
+                <span class="${m.pending > 0 ? 'text-gold-400 font-semibold' : ''}">รอรับรอง ${m.pending}</span>
+                <span>·</span>
+                <span>คงเหลือ ${m.remaining}</span>
+                ${m.photoCount > 0 ? `<span>·</span><span class="text-blue-300">🖼️ ${m.photoCount} รูป</span>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg sm:text-xl font-bold text-white">📊 แดชบอร์ดภาพรวมและความคืบหน้านักเรียน</h2>
+              <p class="text-xs text-slate-400">ติดตามสถานะการสะสมตราประทับ ความคืบหน้าแต่ละทีม และผลงานของนักเรียนรายบุคคล</p>
+            </div>
+            <button onclick="syncFromGoogleSheet(false, true)" class="min-h-[38px] px-3.5 py-2 rounded-xl bg-navy-700 hover:bg-navy-600 border border-navy-border text-xs font-semibold text-slate-200 self-start sm:self-auto transition">
+              🔄 อัปเดตข้อมูลล่าสุด
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="bg-navy-700/80 border border-navy-border rounded-2xl p-4">
+              <p class="text-[11px] text-slate-400 font-medium">นักเรียนทั้งหมด</p>
+              <p class="text-2xl font-bold text-white mt-1">${totalStudents} <span class="text-xs font-normal text-slate-400">คน</span></p>
+              <p class="text-[11px] text-purple-300 mt-1">${state.teams.length} ทีม · พี่เลี้ยง ${state.mentors.length} คน</p>
+            </div>
+
+            <div class="bg-navy-700/80 border border-navy-border rounded-2xl p-4">
+              <p class="text-[11px] text-slate-400 font-medium">ความคืบหน้าเฉลี่ยรวม</p>
+              <p class="text-2xl font-bold text-gold-400 mt-1">${avgPct}%</p>
+              <p class="text-[11px] text-slate-300 mt-1">ผ่านแล้ว ${totalPassed} / ${totalPossibleStamps} ตรา</p>
+            </div>
+
+            <div class="bg-navy-700/80 border border-gold-darkBorder rounded-2xl p-4">
+              <p class="text-[11px] text-amber-200/80 font-medium">งานรอพี่เลี้ยงรับรอง</p>
+              <p class="text-2xl font-bold text-gold-400 mt-1">${totalPending} <span class="text-xs font-normal text-amber-200/70">รายการ</span></p>
+              <p class="text-[11px] ${openHelpCount > 0 ? 'text-rose-300 font-semibold' : 'text-slate-400'} mt-1">🆘 ขอความช่วยเหลือรอตอบ ${openHelpCount}</p>
+            </div>
+
+            <div class="bg-emeraldBadge-bg/50 border border-emeraldBadge-border/60 rounded-2xl p-4">
+              <p class="text-[11px] text-emeraldBadge-text font-medium">ครบทุกตรา (SDR สมบูรณ์)</p>
+              <p class="text-2xl font-bold text-white mt-1">${completedStudents} <span class="text-xs font-normal text-emeraldBadge-text">/ ${totalStudents} คน</span></p>
+              <p class="text-[11px] text-emeraldBadge-text/90 mt-1">เป้าหมายครบทั้ง ${totalCheckpoints} ด่าน</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="bg-navy-700/75 border border-navy-border rounded-3xl p-5 space-y-3.5">
+              <h3 class="text-sm font-bold text-white">🚩 ความคืบหน้าแยกตามทีม</h3>
+              <div class="space-y-3">
+                ${teamStatsHTML || '<p class="text-xs text-slate-400 text-center py-4">ยังไม่มีข้อมูลทีมในระบบ</p>'}
+              </div>
+            </div>
+
+            <div class="bg-navy-700/75 border border-navy-border rounded-3xl p-5 space-y-3.5">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-sm font-bold text-white">🗺️ ภาพรวมแยกตามด่านกิจกรรม</h3>
+                <div class="flex items-center gap-2 text-[10px] text-slate-400">
+                  <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>ผ่าน</span>
+                  <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-gold-500 inline-block"></span>รอตรวจ</span>
+                </div>
+              </div>
+              <div class="space-y-3">
+                ${checkpointStatsHTML || '<p class="text-xs text-slate-400 text-center py-4">ยังไม่มีด่านกิจกรรม</p>'}
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-navy-700/60 border border-navy-border rounded-3xl p-4 sm:p-5 space-y-4">
+            <div>
+              <h3 class="text-base font-bold text-white">🎓 ความคืบหน้าของนักเรียนรายบุคคล (${filteredMetrics.length} คน)</h3>
+              <p class="text-xs text-slate-400">สีเขียว = ได้ตราแล้ว · สีทอง = รอพี่เลี้ยงรับรอง · สีเทา = ยังไม่เริ่ม (แตะเลขด่านเพื่อดูหรือแก้ไขได้ทันที)</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <input id="admin-dash-search" type="search" value="${escapeHtml(state.adminDashboardSearch)}" oninput="setAdminDashboardSearch(this.value)" placeholder="ค้นหาชื่อ, ชื่อเล่น หรือรหัส SDR..."
+                class="sm:col-span-6 rounded-2xl bg-navy-900 border border-navy-border px-4 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-purple-400" />
+              <select onchange="setAdminDashboardTeamFilter(this.value)" class="sm:col-span-3 rounded-2xl bg-navy-900 border border-navy-border px-3.5 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-purple-400">
+                <option value="all" ${state.adminDashboardTeamFilter === 'all' ? 'selected' : ''}>ทุกทีม (${state.teams.length})</option>
+                ${teamFilterOpts}
+              </select>
+              <select onchange="setAdminDashboardStatusFilter(this.value)" class="sm:col-span-3 rounded-2xl bg-navy-900 border border-navy-border px-3.5 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-purple-400">
+                <option value="all" ${state.adminDashboardStatusFilter === 'all' ? 'selected' : ''}>ทุกสถานะ</option>
+                <option value="completed" ${state.adminDashboardStatusFilter === 'completed' ? 'selected' : ''}>🏆 ครบทุกตราแล้ว</option>
+                <option value="pending" ${state.adminDashboardStatusFilter === 'pending' ? 'selected' : ''}>⏳ มีงานรอรับรอง</option>
+                <option value="in_progress" ${state.adminDashboardStatusFilter === 'in_progress' ? 'selected' : ''}>🚀 กำลังดำเนินการ</option>
+                <option value="not_started" ${state.adminDashboardStatusFilter === 'not_started' ? 'selected' : ''}>⚪ ยังไม่เริ่ม</option>
+              </select>
+            </div>
+
+            <div class="space-y-3">
+              ${studentProgressRowsHTML || `
+                <div class="bg-navy-900/60 border border-white/10 rounded-2xl p-8 text-center">
+                  <p class="text-sm text-slate-300 font-medium">ไม่พบข้อมูลนักเรียนที่ตรงกับตัวกรอง</p>
+                  <p class="text-xs text-slate-500 mt-1">สามารถเพิ่มนักเรียนได้ที่แท็บ "นักเรียน" หรือล้างคำค้นหา</p>
+                </div>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setAdminDashboardSearch(val) {
+      state.adminDashboardSearch = val;
+      render();
+      const el = document.getElementById('admin-dash-search');
+      if (el) {
+        el.focus();
+        el.setSelectionRange(val.length, val.length);
+      }
+    }
+
+    function setAdminDashboardTeamFilter(val) {
+      state.adminDashboardTeamFilter = val;
+      render();
+    }
+
+    function setAdminDashboardStatusFilter(val) {
+      state.adminDashboardStatusFilter = val;
+      render();
+    }
+
+    function renderAdminView(root) {
+      const tabs = [
+        { id: 'dashboard', icon: '📊', label: 'แดชบอร์ดภาพรวม' },
+        { id: 'students', icon: '🎓', label: `นักเรียน (${state.students.length})` },
+        { id: 'mentors', icon: '🏅', label: `พี่เลี้ยง (${state.mentors.length})` },
+        { id: 'checkpoints', icon: '🗺️', label: `ด่านกิจกรรม (${state.checkpointTemplates.length})` },
+        { id: 'teams', icon: '🚩', label: `ทีม (${state.teams.length})` },
+        { id: 'settings', icon: '⚙️', label: 'ตั้งค่าระบบ / Sheets' },
+      ];
+
+      let contentHTML = '';
+
+      if (state.adminTab === 'dashboard') {
+        contentHTML = renderAdminDashboardTab();
+      } else if (state.adminTab === 'students') {
+        const q = (state.adminSearch || '').trim().toLowerCase();
+        const list = state.students.filter(s => {
+          if (!q) return true;
+          return `${s.id} ${s.fullName} ${s.nickname} ${s.teamCode} ${getTeamName(s.teamCode)}`.toLowerCase().includes(q);
+        });
+
+        contentHTML = `
+          <div class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-lg sm:text-xl font-bold text-white">🎓 จัดการบัญชีนักเรียน</h2>
+                <p class="text-xs text-slate-400">เพิ่ม ลบ แก้ไข รหัส SDR, PIN และจัดการสถานะด่านรายบุคคล</p>
+              </div>
+              <button onclick="openAdminStudentFormModal()" class="min-h-[42px] px-4 py-2 rounded-2xl bg-purple-500 hover:bg-purple-400 text-white text-sm font-bold transition">
+                + เพิ่มนักเรียน
+              </button>
+            </div>
+
+            <input id="admin-search-input" type="search" value="${escapeHtml(state.adminSearch)}" oninput="setAdminSearch(this.value)" placeholder="ค้นหารหัส SDR, ชื่อ, ชื่อเล่น หรือทีม..."
+              class="w-full min-h-[46px] rounded-2xl bg-navy-900 border border-navy-border px-4 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-purple-400" />
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${list.map(s => {
+                const passed = getStudentFullCheckpoints(s).filter(c => c.status === 'passed').length;
+                return `
+                  <div class="bg-navy-800/90 border border-navy-border rounded-2xl p-4 space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="flex items-center gap-3 min-w-0">
+                        ${getStudentAvatarHTML(s, 'w-11 h-11')}
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="px-2 py-0.5 rounded-full bg-white text-navy-950 text-[10px] font-bold">${escapeHtml(s.id)}</span>
+                            <span class="px-2 py-0.5 rounded-full bg-navy-900 border border-white/10 text-gold-400 text-[10px] font-bold">PIN: ${escapeHtml(s.pin)}</span>
+                          </div>
+                          <h3 class="text-sm font-bold text-white truncate mt-1">${escapeHtml(s.fullName)} (${escapeHtml(s.nickname)})</h3>
+                          <p class="text-xs text-slate-400">ทีม ${escapeHtml(s.teamCode)} · ${escapeHtml(getTeamName(s.teamCode))} · ผ่าน ${passed}/${state.checkpointTemplates.length}</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="flex flex-wrap gap-2 pt-2 border-t border-white/10">
+                      <button onclick="openAdminStudentCheckpointsModal('${escapeHtml(s.id)}')" class="flex-1 min-h-[36px] px-3 py-1.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/35 border border-purple-400/50 text-purple-200 text-xs font-semibold transition">🏅 จัดการด่าน</button>
+                      <button onclick="openAdminStudentFormModal('${escapeHtml(s.id)}')" class="min-h-[36px] px-3 py-1.5 rounded-xl bg-navy-700 hover:bg-navy-600 text-slate-200 text-xs font-semibold transition">✏️ แก้ไข</button>
+                      <button onclick="deleteAdminStudent('${escapeHtml(s.id)}')" class="min-h-[36px] px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 text-xs font-semibold transition">🗑️ ลบ</button>
+                    </div>
+                  </div>
+                `;
+              }).join('') || '<div class="md:col-span-2 bg-navy-800/60 border border-white/10 rounded-2xl p-8 text-center text-sm text-slate-400">ยังไม่มีนักเรียนในระบบ กด "+ เพิ่มนักเรียน" เพื่อเริ่มต้น</div>'}
+            </div>
+          </div>
+        `;
+      } else if (state.adminTab === 'mentors') {
+        contentHTML = `
+          <div class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-lg sm:text-xl font-bold text-white">🏅 จัดการบัญชีพี่เลี้ยงผู้รับรอง</h2>
+                <p class="text-xs text-slate-400">พี่เลี้ยงแต่ละคนจะสามารถตรวจและรับรองงานได้เฉพาะนักเรียนในทีมที่กำหนดเท่านั้น</p>
+              </div>
+              <button onclick="openAdminMentorFormModal()" class="min-h-[42px] px-4 py-2 rounded-2xl bg-purple-500 hover:bg-purple-400 text-white text-sm font-bold transition">
+                + เพิ่มพี่เลี้ยง
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${state.mentors.map(m => `
+                <div class="bg-navy-800/90 border border-navy-border rounded-2xl p-4 space-y-3">
+                  <div class="flex items-start gap-3">
+                    ${getMentorAvatarHTML(m, 'w-12 h-12', false, true)}
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center gap-2 mb-1 flex-wrap">
+                        <span class="px-2.5 py-0.5 rounded-full bg-white text-navy-950 text-[10px] font-bold">${escapeHtml(m.id)}</span>
+                        <span class="px-2.5 py-0.5 rounded-full bg-navy-900 border border-white/10 text-gold-400 text-[10px] font-bold">PIN: ${escapeHtml(m.pin)}</span>
+                      </div>
+                      <h3 class="text-sm sm:text-base font-bold text-white truncate">${escapeHtml(m.nameTh)}</h3>
+                      <p class="text-xs text-gold-400 mt-0.5">ชื่อเล่น: ${escapeHtml(getMentorNickname(m))}</p>
+                      <p class="text-xs ${(m.teams && m.teams.length) ? 'text-slate-300' : 'text-gold-400'} mt-1">
+                        ทีมที่ดูแล: ${(m.teams && m.teams.length) ? escapeHtml(m.teams.join(', ')) : '⚠️ ยังไม่ได้กำหนดทีม (ไม่สามารถรับรองงานได้)'}
+                      </p>
+                    </div>
+                  </div>
+                  <div class="flex gap-2 pt-2 border-t border-white/10">
+                    <button onclick="openAdminMentorFormModal('${escapeHtml(m.id)}')" class="flex-1 min-h-[36px] py-1.5 rounded-xl bg-navy-700 hover:bg-navy-600 text-slate-200 text-xs font-semibold transition">✏️ แก้ไข / กำหนดทีม</button>
+                    <button onclick="deleteAdminMentor('${escapeHtml(m.id)}')" class="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 text-xs font-semibold transition">🗑️ ลบ</button>
+                  </div>
+                </div>
+              `).join('') || '<div class="md:col-span-2 bg-navy-800/60 border border-white/10 rounded-2xl p-8 text-center text-sm text-slate-400">ยังไม่มีพี่เลี้ยงในระบบ กด "+ เพิ่มพี่เลี้ยง" เพื่อเริ่มต้น</div>'}
+            </div>
+          </div>
+        `;
+      } else if (state.adminTab === 'checkpoints') {
+        contentHTML = `
+          <div class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-lg sm:text-xl font-bold text-white">🗺️ จัดการด่านกิจกรรมทั้งหมด</h2>
+                <p class="text-xs text-slate-400">เพิ่ม ลบ หรือแก้ไขด่านกิจกรรม ระบบจะอัปเดตแผนที่ของนักเรียนทุกคนทันที</p>
+              </div>
+              <button onclick="openAdminCheckpointFormModal()" class="min-h-[42px] px-4 py-2 rounded-2xl bg-purple-500 hover:bg-purple-400 text-white text-sm font-bold transition">
+                + เพิ่มด่านใหม่
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${state.checkpointTemplates.map((cp, idx) => `
+                <div class="bg-navy-800/90 border border-navy-border rounded-2xl p-4 space-y-3">
+                  <div>
+                    <span class="px-2.5 py-0.5 rounded-full bg-gold-darkBg border border-gold-darkBorder text-gold-400 text-[10px] font-bold">ด่าน ${idx + 1} · ${escapeHtml(cp.phase)} · หน้า ${escapeHtml(cp.page)}</span>
+                    <h3 class="text-base font-bold text-white mt-1.5">${escapeHtml(cp.title)}</h3>
+                    <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(cp.subtitle)}</p>
+                  </div>
+                  <div class="flex gap-2 pt-2 border-t border-white/10">
+                    <button onclick="openAdminCheckpointFormModal('${escapeHtml(cp.id)}')" class="flex-1 min-h-[36px] py-1.5 rounded-xl bg-navy-700 hover:bg-navy-600 text-slate-200 text-xs font-semibold transition">✏️ แก้ไข</button>
+                    <button onclick="deleteAdminCheckpoint('${escapeHtml(cp.id)}')" class="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 text-xs font-semibold transition">🗑️ ลบ</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (state.adminTab === 'teams') {
+        contentHTML = `
+          <div class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-lg sm:text-xl font-bold text-white">🚩 จัดการทีมทั้งหมด</h2>
+                <p class="text-xs text-slate-400">เพิ่ม แก้ไข หรือลบทีม (ควรเพิ่มทีมก่อนเพิ่มนักเรียนและพี่เลี้ยง)</p>
+              </div>
+              <button onclick="openAdminTeamFormModal()" class="min-h-[42px] px-4 py-2 rounded-2xl bg-purple-500 hover:bg-purple-400 text-white text-sm font-bold transition">
+                + เพิ่มทีมใหม่
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              ${state.teams.map(tm => {
+                const stuCount = state.students.filter(s => s.teamCode === tm.code).length;
+                const menCount = state.mentors.filter(m => (m.teams || []).includes(tm.code)).length;
+                return `
+                  <div class="bg-navy-800/90 border border-navy-border rounded-2xl p-4 space-y-3">
+                    <div>
+                      <span class="px-3 py-0.5 rounded-full bg-white text-navy-950 text-xs font-extrabold">${escapeHtml(tm.code)}</span>
+                      <h3 class="text-base font-bold text-white mt-2">${escapeHtml(tm.name)}</h3>
+                      <p class="text-xs text-slate-400 mt-0.5">นักเรียน ${stuCount} คน · พี่เลี้ยง ${menCount} คน</p>
+                    </div>
+                    <div class="flex gap-2 pt-2 border-t border-white/10">
+                      <button onclick="openAdminTeamFormModal('${escapeHtml(tm.code)}')" class="flex-1 min-h-[36px] py-1.5 rounded-xl bg-navy-700 hover:bg-navy-600 text-slate-200 text-xs font-semibold transition">✏️ แก้ไข</button>
+                      <button onclick="deleteAdminTeam('${escapeHtml(tm.code)}')" class="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 text-xs font-semibold transition">🗑️ ลบ</button>
+                    </div>
+                  </div>
+                `;
+              }).join('') || '<div class="sm:col-span-2 lg:col-span-3 bg-navy-800/60 border border-white/10 rounded-2xl p-8 text-center text-sm text-slate-400">ยังไม่มีทีมในระบบ กด "+ เพิ่มทีมใหม่" เพื่อเริ่มต้น</div>'}
+            </div>
+          </div>
+        `;
+      } else {
+        contentHTML = `
+          <div class="max-w-2xl space-y-5">
+            <div>
+              <h2 class="text-lg sm:text-xl font-bold text-white">⚙️ ตั้งค่าระบบ & ฐานข้อมูล Google Sheets</h2>
+              <p class="text-xs text-slate-400">แก้ไขข้อมูลโครงการ รหัสผ่านผู้ดูแล และเชื่อมต่อ Google Sheets / Drive</p>
+            </div>
+
+            <form onsubmit="saveAdminSettings(event)" class="bg-navy-800/90 border border-navy-border rounded-3xl p-5 space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs text-slate-300 mb-1">ชื่อโครงการ (Header)</label>
+                  <input id="set-projectTitle" type="text" required value="${escapeHtml(state.settings.projectTitle)}" class="w-full min-h-[44px] rounded-xl bg-navy-900 border border-navy-border px-3.5 text-sm text-white" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-300 mb-1">ชื่อเว็บแอป</label>
+                  <input id="set-brandTitle" type="text" required value="${escapeHtml(state.settings.brandTitle)}" class="w-full min-h-[44px] rounded-xl bg-navy-900 border border-navy-border px-3.5 text-sm text-white" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs text-slate-300 mb-1">ข้อความประกาศ (ไทย)</label>
+                  <input id="set-bannerTh" type="text" value="${escapeHtml(state.settings.bannerTh)}" class="w-full min-h-[44px] rounded-xl bg-navy-900 border border-navy-border px-3.5 text-sm text-white" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-300 mb-1">Banner Text (EN)</label>
+                  <input id="set-bannerEn" type="text" value="${escapeHtml(state.settings.bannerEn)}" class="w-full min-h-[44px] rounded-xl bg-navy-900 border border-navy-border px-3.5 text-sm text-white" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-white/10">
+                <div>
+                  <label class="block text-xs text-slate-300 mb-1">รหัสผู้ดูแลระบบ (Admin ID)</label>
+                  <input id="set-adminId" type="text" required value="${escapeHtml(state.settings.adminId)}" class="w-full min-h-[44px] rounded-xl bg-navy-900 border border-navy-border px-3.5 text-sm text-white" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-300 mb-1">รหัส PIN ผู้ดูแลระบบ</label>
+                  <input id="set-adminPin" type="text" required value="${escapeHtml(state.settings.adminPin)}" class="w-full min-h-[44px] rounded-xl bg-navy-900 border border-navy-border px-3.5 text-sm text-white" />
+                </div>
+              </div>
+
+              <div class="space-y-3 pt-2 border-t border-white/10">
+                <div>
+                  <label class="block text-xs text-slate-300 mb-1">Google Apps Script Web App URL</label>
+                  <input id="set-scriptUrl" type="url" value="${escapeHtml(state.settings.googleScriptUrl)}" placeholder="https://script.google.com/macros/s/.../exec" class="w-full min-h-[44px] rounded-xl bg-navy-900 border border-navy-border px-3.5 text-xs text-white" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-300 mb-1">Google Drive Root Folder ID</label>
+                  <input id="set-driveFolderId" type="text" value="${escapeHtml(state.settings.driveRootFolderId)}" placeholder="1p_3kgVi..." class="w-full min-h-[44px] rounded-xl bg-navy-900 border border-navy-border px-3.5 text-xs text-white" />
+                </div>
+              </div>
+
+              <button type="submit" class="w-full min-h-[48px] py-3 rounded-2xl bg-purple-500 hover:bg-purple-400 text-white font-bold text-sm transition">
+                💾 บันทึกการตั้งค่าทั้งหมด
+              </button>
+            </form>
+
+            <div class="bg-navy-800/80 border border-navy-border rounded-3xl p-5 space-y-3">
+              <h3 class="text-sm font-bold text-white">☁️ ซิงก์ฐานข้อมูล Google Sheets ด้วยตนเอง</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button onclick="syncFromGoogleSheet(false, true)" class="min-h-[44px] py-2.5 rounded-2xl bg-navy-700 hover:bg-navy-600 border border-navy-border text-white text-xs font-bold transition">
+                  ⬇️ ดึงข้อมูลล่าสุดจาก Sheets
+                </button>
+                <button onclick="pushToGoogleSheet(false)" class="min-h-[44px] py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+                  ⬆️ ส่งข้อมูลทั้งหมดขึ้น Sheets
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      root.innerHTML = `
+        <div class="flex flex-col lg:flex-row gap-6">
+          <!-- Admin Navigation: Horizontal Scroll on Mobile, Left Sidebar on Desktop -->
+          <aside class="lg:w-64 shrink-0">
+            <div class="flex lg:flex-col gap-2 overflow-x-auto no-scrollbar pb-1 lg:sticky lg:top-20">
+              ${tabs.map(tb => {
+                const active = state.adminTab === tb.id;
+                return `
+                  <button onclick="setAdminTab('${tb.id}')"
+                    class="min-h-[44px] px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2.5 whitespace-nowrap transition shrink-0 ${active ? 'bg-purple-500 text-white shadow-lg' : 'bg-navy-800/90 border border-navy-border text-slate-300 hover:bg-navy-700'}">
+                    <span>${tb.icon}</span>
+                    <span>${escapeHtml(tb.label)}</span>
+                  </button>
+                `;
+              }).join('')}
+
+              <button onclick="logoutAdmin()" class="min-h-[44px] px-4 py-2.5 rounded-2xl bg-navy-900 hover:bg-rose-950/60 border border-rose-500/40 text-rose-300 text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap shrink-0 lg:mt-4 transition">
+                <span>🚪</span>
+                <span>ออกจากระบบ Admin</span>
+              </button>
+            </div>
+          </aside>
+
+          <div class="flex-1 min-w-0">${contentHTML}</div>
+        </div>
+      `;
+    }
+
+    function setAdminSearch(val) {
+      state.adminSearch = val;
+      render();
+      const el = document.getElementById('admin-search-input');
+      if (el) {
+        el.focus();
+        el.setSelectionRange(val.length, val.length);
+      }
+    }
+
+    // --- Admin CRUD Modals ---
+    function openAdminStudentFormModal(editId = '') {
+      const stu = editId ? state.students.find(s => s.id === editId) : null;
+      const teamOpts = state.teams.map(tm => `
+        <option value="${escapeHtml(tm.code)}" ${stu && stu.teamCode === tm.code ? 'selected' : ''}>${escapeHtml(tm.code)} — ${escapeHtml(tm.name)}</option>
+      `).join('');
+
+      openModal(stu ? '✏️ แก้ไขข้อมูลนักเรียน' : '+ เพิ่มนักเรียนใหม่', `
+        <form onsubmit="saveAdminStudent(event, '${escapeHtml(editId)}')" class="space-y-3.5">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">รหัส SDR *</label>
+              <input id="stu-id" type="text" required value="${escapeHtml(stu ? stu.id : '')}" placeholder="เช่น IC-07-1" class="w-full min-h-[44px] rounded-xl bg-navy-900 border border-navy-border px-3.5 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">PIN 4 หลัก *</label>
+              <input id="stu-pin" type="text" required value="${escapeHtml(stu ? stu.pin : '1234')}" placeholder="1234" class="w-full min-h-[44px] rounded-xl bg-navy-900 border border-navy-border px-3.5 text-sm text-white" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">ชื่อ-นามสกุล *</label>
+            <input id="stu-fullName" type="text" required value="${escapeHtml(stu ? stu.fullName : '')}" placeholder="เช่น ด.ญ.ต้นข้าว ใจกล้า" class="w-full min-h-[44px] rounded-xl bg-navy-900 border border-navy-border px-3.5 text-sm text-white" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">ชื่อเล่น *</label>
+              <input id="stu-nickname" type="text" required value="${escapeHtml(stu ? stu.nickname : '')}" placeholder="เช่น ต้นข้าว" class="w-full min-h-[44px] rounded-xl bg-navy-900 border border-navy-border px-3.5 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">ทีม *</label>
+              <select id="stu-teamCode" required class="w-full min-h-[44px] rounded-xl bg-navy-900 border border-navy-border px-3 text-sm text-white">
+                ${teamOpts || '<option value="">-- กรุณาเพิ่มทีมก่อน --</option>'}
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="w-full min-h-[46px] py-3 rounded-2xl bg-purple-500 hover:bg-purple-400 text-white font-bold text-sm transition">
+            💾 บันทึกข้อมูลนักเรียน
+          </button>
+        </form>
+      `);
+    }
+
+    function saveAdminStudent(e, editId) {
+      e.preventDefault();
+      const id = normalizeId(document.getElementById('stu-id').value);
+      const pin = normalizePin(document.getElementById('stu-pin').value);
+      const fullName = document.getElementById('stu-fullName').value.trim();
+      const nickname = document.getElementById('stu-nickname').value.trim();
+      const teamCode = document.getElementById('stu-teamCode').value;
+
+      if (!teamCode) {
+        showToast('กรุณาสร้างทีมในแท็บ "ทีม" ก่อนเพิ่มนักเรียนครับ', 'gold');
+        return;
+      }
+
+      if (editId) {
+        const stu = state.students.find(s => s.id === editId);
+        if (stu) {
+          stu.id = id;
+          stu.pin = pin;
+          stu.fullName = fullName;
+          stu.nickname = nickname;
+          stu.teamCode = teamCode;
+        }
+      } else {
+        if (state.students.some(s => normalizeId(s.id) === id)) {
+          showToast('มีรหัส SDR นี้อยู่ในระบบแล้ว', 'error');
+          return;
+        }
+        state.students.push({
+          id,
+          pin,
+          fullName,
+          nickname,
+          teamCode,
+          avatarUrl: '',
+          driveFolderUrl: '',
+          checkpoints: [],
+        });
+      }
+
+      persistState();
+      closeModal();
+      render();
+      showToast('บันทึกข้อมูลนักเรียนเรียบร้อยแล้ว', 'success');
+    }
+
+    function deleteAdminStudent(studentId) {
+      openConfirmModal('ลบนักเรียน', `ต้องการลบบัญชีนักเรียนรหัส ${studentId} ออกจากระบบใช่หรือไม่?`, () => {
+        state.students = state.students.filter(s => s.id !== studentId);
+        persistState();
+        render();
+        showToast('ลบบัญชีนักเรียนแล้ว', 'info');
+      });
+    }
+
+    function openAdminStudentCheckpointsModal(studentId) {
+      const stu = state.students.find(s => String(s.id) === String(studentId));
+      if (!stu) return;
+      const cps = getStudentFullCheckpoints(stu);
+
+      const rows = cps.map(cp => `
+        <div class="bg-navy-900/80 border border-white/10 rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h4 class="text-sm font-bold text-white">ด่าน ${cp.order}: ${escapeHtml(cp.title)}</h4>
+            <select onchange="adminUpdateStudentCheckpointStatus('${escapeHtml(stu.id)}', '${escapeHtml(cp.id)}', this.value)"
+              class="rounded-xl bg-navy-800 border border-navy-border px-2.5 py-1.5 text-xs font-bold text-white">
+              <option value="locked" ${cp.status === 'locked' ? 'selected' : ''}>⚪ ยังไม่เริ่ม</option>
+              <option value="pending" ${cp.status === 'pending' ? 'selected' : ''}>⏳ รอรับรอง</option>
+              <option value="passed" ${cp.status === 'passed' ? 'selected' : ''}>🏅 ผ่านแล้ว (ได้ตรา)</option>
+            </select>
+          </div>
+          <textarea rows="2" onblur="adminUpdateStudentCheckpointNote('${escapeHtml(stu.id)}', '${escapeHtml(cp.id)}', this.value)" placeholder="บันทึกข้อความ..."
+            class="w-full rounded-xl bg-navy-800 border border-white/10 p-2.5 text-xs text-slate-200">${escapeHtml(cp.note)}</textarea>
+          ${cp.images.length > 0 ? `
+            <div class="flex gap-2 overflow-x-auto">
+              ${cp.images.map(img => `<img src="${escapeHtml(img.url)}" onclick="openLightbox('${escapeHtml(img.url)}')" class="w-12 h-12 rounded-lg object-cover cursor-pointer border border-white/20" />`).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+
+      openModal(`🏅 จัดการด่าน: ${stu.fullName}`, `<div class="space-y-3">${rows}</div>`, `${stu.id} · ทีม ${stu.teamCode} (${getTeamName(stu.teamCode)})`);
+    }
+
+    function adminUpdateStudentCheckpointStatus(studentId, templateId, status) {
+      const stu = state.students.find(s => String(s.id) === String(studentId));
+      if (!stu) return;
+      if (!Array.isArray(stu.checkpoints)) stu.checkpoints = [];
+      const targetId = String(templateId);
+      let entry = stu.checkpoints.find(c => String(c.templateId != null ? c.templateId : c.id) === targetId);
+      if (!entry) {
+        entry = { templateId: targetId, status, note: '', images: [] };
+        stu.checkpoints.push(entry);
+      } else {
+        entry.templateId = targetId;
+      }
+      entry.status = status;
+      if (status === 'passed') {
+        entry.approvedBy = 'Admin';
+        entry.approvedAt = formatDateTimeNow();
+      }
+      persistState();
+      render();
+      showToast('อัปเดตสถานะด่านเรียบร้อยแล้ว', 'success');
+    }
+
+    function adminUpdateStudentCheckpointNote(studentId, templateId, note) {
+      const stu = state.students.find(s => String(s.id) === String(studentId));
+      if (!stu) return;
+      if (!Array.isArray(stu.checkpoints)) stu.checkpoints = [];
+      const targetId = String(templateId);
+      let entry = stu.checkpoints.find(c => String(c.templateId != null ? c.templateId : c.id) === targetId);
+      if (!entry) {
+        entry = { templateId: targetId, status: 'locked', note, images: [] };
+        stu.checkpoints.push(entry);
+      } else {
+        entry.templateId = targetId;
+        entry.note = note;
+      }
+      persistState();
+    }
+
+    function openAdminMentorFormModal(editId = '') {
+      const mentor = editId ? state.mentors.find(m => m.id === editId) : null;
+      const assigned = mentor && Array.isArray(mentor.teams) ? mentor.teams : [];
+
+      const teamChecks = state.teams.map(tm => `
+        <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-navy-900 border border-navy-border cursor-pointer hover:border-purple-400">
+          <input type="checkbox" name="mentor-teams" value="${escapeHtml(tm.code)}" ${assigned.includes(tm.code) ? 'checked' : ''} class="w-4 h-4 accent-purple-500" />
+          <span class="text-xs text-white font-medium">${escapeHtml(tm.code)} · ${escapeHtml(tm.name)}</span>
+        </label>
+      `).join('');
+
+      openModal(mentor ? '✏️ แก้ไขข้อมูลพี่เลี้ยง' : '+ เพิ่มพี่เลี้ยงใหม่', `
+        <form onsubmit="saveAdminMentor(event, '${escapeHtml(editId)}')" class="space-y-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">รหัสพี่เลี้ยง *</label>
+              <input id="men-id" type="text" required value="${escapeHtml(mentor ? mentor.id : '')}" placeholder="เช่น MEK01" class="w-full min-h-[44px] rounded-xl bg-navy-900 border border-navy-border px-3.5 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">PIN 4 หลัก *</label>
+              <input id="men-pin" type="text" required value="${escapeHtml(mentor ? mentor.pin : '9999')}" placeholder="9999" class="w-full min-h-[44px] rounded-xl bg-navy-900 border border-navy-border px-3.5 text-sm text-white" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">ชื่อพี่เลี้ยง *</label>
+              <input id="men-name" type="text" required value="${escapeHtml(mentor ? mentor.nameTh : '')}" placeholder="เช่น นายเมฆา ใจดี" class="w-full min-h-[44px] rounded-xl bg-navy-900 border border-navy-border px-3.5 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">ชื่อเล่น (แสดงให้นักเรียนเห็น) *</label>
+              <input id="men-nickname" type="text" required value="${escapeHtml(mentor ? (mentor.nickname || mentor.nameTh) : '')}" placeholder="เช่น พี่เมฆ" class="w-full min-h-[44px] rounded-xl bg-navy-900 border border-navy-border px-3.5 text-sm text-white" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1.5">ทีมที่ดูแล (พี่เลี้ยงจะเห็นและรับรองงานได้เฉพาะนักเรียนในทีมที่เลือกเท่านั้น)</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${teamChecks || '<p class="col-span-2 text-xs text-slate-400">ยังไม่มีทีมในระบบ กรุณาเพิ่มทีมในแท็บ "ทีม" ก่อน</p>'}
+            </div>
+          </div>
+          <button type="submit" class="w-full min-h-[46px] py-3 rounded-2xl bg-purple-500 hover:bg-purple-400 text-white font-bold text-sm transition">
+            💾 บันทึกข้อมูลพี่เลี้ยง
+          </button>
+        </form>
+      `);
+    }
+
+    function saveAdminMentor(e, editId) {
+      e.preventDefault();
+      const id = normalizeId(document.getElementById('men-id').value);
+      const pin = normalizePin(document.getElementById('men-pin').value);
+      const nameTh = document.getElementById('men-name').value.trim();
+      const nickname = document.getElementById('men-nickname').value.trim() || nameTh;
+      const teams = Array.from(document.querySelectorAll('input[name="mentor-teams"]:checked')).map(el => el.value);
+
+      if (editId) {
+        const m = state.mentors.find(x => x.id === editId);
+        if (m) {
+          m.id = id;
+          m.pin = pin;
+          m.nameTh = nameTh;
+          m.nickname = nickname;
+          m.teams = teams;
+        }
+      } else {
+        if (state.mentors.some(x => normalizeId(x.id) === id)) {
+          showToast('มีรหัสพี่เลี้ยงนี้อยู่ในระบบแล้ว', 'error');
+          return;
+        }
+        state.mentors.push({ id, pin, nameTh, nickname, teams, avatarUrl: '' });
+      }
+
+      persistState();
+      closeModal();
+      render();
+      showToast('บันทึกข้อมูลพี่เลี้ยงเรียบร้อยแล้ว', 'success');
+    }
+
+    function deleteAdminMentor(mentorId) {
+      openConfirmModal('ลบพี่เลี้ยง', `ต้องการลบบัญชีพี่เลี้ยงรหัส ${mentorId} ใช่หรือไม่?`, () => {
+        state.mentors = state.mentors.filter(m => m.id !== mentorId);
+        persistState();
+        render();
+        showToast('ลบบัญชีพี่เลี้ยงแล้ว', 'info');
+      });
+    }
+
+    function openAdminCheckpointFormModal(editId = '') {
+      const cp = editId ? state.checkpointTemplates.find(c => String(c.id) === String(editId)) : null;
+      openModal(cp ? '✏️ แก้ไขด่านกิจกรรม' : '+ เพิ่มด่านกิจกรรมใหม่', `
+        <form onsubmit="saveAdminCheckpoint(event, '${escapeHtml(editId)}')" class="space-y-3.5">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">ช่วงกิจกรรม *</label>
+              <input id="cp-phase" type="text" required value="${escapeHtml(cp ? cp.phase : 'ระหว่างค่าย')}" placeholder="เช่น ก่อนค่าย" class="w-full min-h-[44px] rounded-xl bg-navy-900 border border-navy-border px-3.5 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">หน้าในสมุด *</label>
+              <input id="cp-page" type="number" required value="${escapeHtml(cp ? cp.page : 1)}" class="w-full min-h-[44px] rounded-xl bg-navy-900 border border-navy-border px-3.5 text-sm text-white" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">ชื่อด่าน *</label>
+            <input id="cp-title" type="text" required value="${escapeHtml(cp ? cp.title : '')}" placeholder="เช่น บันทึกคืนที่ 1" class="w-full min-h-[44px] rounded-xl bg-navy-900 border border-navy-border px-3.5 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">คำอธิบายสั้นๆ</label>
+            <input id="cp-subtitle" type="text" value="${escapeHtml(cp ? cp.subtitle : '')}" placeholder="เช่น วันแห่งแรงบันดาลใจ" class="w-full min-h-[44px] rounded-xl bg-navy-900 border border-navy-border px-3.5 text-sm text-white" />
+          </div>
+          <button type="submit" class="w-full min-h-[46px] py-3 rounded-2xl bg-purple-500 hover:bg-purple-400 text-white font-bold text-sm transition">
+            💾 บันทึกด่านกิจกรรม
+          </button>
+        </form>
+      `);
+    }
+
+    function saveAdminCheckpoint(e, editId) {
+      e.preventDefault();
+      const phase = document.getElementById('cp-phase').value.trim();
+      const page = Number(document.getElementById('cp-page').value) || 1;
+      const title = document.getElementById('cp-title').value.trim();
+      const subtitle = document.getElementById('cp-subtitle').value.trim();
+
+      if (editId) {
+        const cp = state.checkpointTemplates.find(c => String(c.id) === String(editId));
+        if (cp) {
+          cp.phase = phase;
+          cp.page = page;
+          cp.title = title;
+          cp.subtitle = subtitle;
+        }
+      } else {
+        state.checkpointTemplates.push({
+          id: 'cp_' + Date.now(),
+          phase,
+          page,
+          title,
+          subtitle,
+        });
+      }
+      persistState();
+      closeModal();
+      render();
+      showToast('บันทึกด่านกิจกรรมเรียบร้อยแล้ว', 'success');
+    }
+
+    function deleteAdminCheckpoint(cpId) {
+      if (state.checkpointTemplates.length <= 1) {
+        showToast('ต้องมีอย่างน้อย 1 ด่านกิจกรรมในระบบครับ', 'gold');
+        return;
+      }
+      openConfirmModal('ลบด่านกิจกรรม', 'ต้องการลบด่านกิจกรรมนี้ออกจากแผนที่ของนักเรียนทุกคนใช่หรือไม่?', () => {
+        state.checkpointTemplates = state.checkpointTemplates.filter(c => String(c.id) !== String(cpId));
+        persistState();
+        render();
+        showToast('ลบด่านกิจกรรมแล้ว', 'info');
+      });
+    }
+
+    function openAdminTeamFormModal(editCode = '') {
+      const tm = editCode ? state.teams.find(x => x.code === editCode) : null;
+      openModal(tm ? '✏️ แก้ไขข้อมูลทีม' : '+ เพิ่มทีมใหม่', `
+        <form onsubmit="saveAdminTeam(event, '${escapeHtml(editCode)}')" class="space-y-3.5">
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">รหัสทีม *</label>
+            <input id="team-code" type="text" required value="${escapeHtml(tm ? tm.code : '')}" placeholder="เช่น IC-07" class="w-full min-h-[44px] rounded-xl bg-navy-900 border border-navy-border px-3.5 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">ชื่อทีม *</label>
+            <input id="team-name" type="text" required value="${escapeHtml(tm ? tm.name : '')}" placeholder="เช่น จานสะอาด" class="w-full min-h-[44px] rounded-xl bg-navy-900 border border-navy-border px-3.5 text-sm text-white" />
+          </div>
+          <button type="submit" class="w-full min-h-[46px] py-3 rounded-2xl bg-purple-500 hover:bg-purple-400 text-white font-bold text-sm transition">
+            💾 บันทึกข้อมูลทีม
+          </button>
+        </form>
+      `);
+    }
+
+    function saveAdminTeam(e, editCode) {
+      e.preventDefault();
+      const code = normalizeId(document.getElementById('team-code').value);
+      const name = document.getElementById('team-name').value.trim();
+
+      if (editCode) {
+        const tm = state.teams.find(x => x.code === editCode);
+        if (tm) {
+          tm.code = code;
+          tm.name = name;
+          // อัปเดตรหัสทีมในนักเรียนและพี่เลี้ยงอัตโนมัติ
+          if (editCode !== code) {
+            state.students.forEach(s => { if (s.teamCode === editCode) s.teamCode = code; });
+            state.mentors.forEach(m => {
+              if (Array.isArray(m.teams)) {
+                m.teams = m.teams.map(tc => tc === editCode ? code : tc);
+              }
+            });
+          }
+        }
+      } else {
+        if (state.teams.some(x => normalizeId(x.code) === code)) {
+          showToast('มีรหัสทีมนี้อยู่ในระบบแล้ว', 'error');
+          return;
+        }
+        state.teams.push({ code, name });
+      }
+      persistState();
+      closeModal();
+      render();
+      showToast('บันทึกข้อมูลทีมเรียบร้อยแล้ว', 'success');
+    }
+
+    function deleteAdminTeam(teamCode) {
+      openConfirmModal('ลบทีม', `ต้องการลบทีม ${teamCode} ใช่หรือไม่?`, () => {
+        state.teams = state.teams.filter(x => x.code !== teamCode);
+        state.mentors.forEach(m => {
+          if (Array.isArray(m.teams)) m.teams = m.teams.filter(tc => tc !== teamCode);
+        });
+        persistState();
+        render();
+        showToast('ลบทีมเรียบร้อยแล้ว', 'info');
+      });
+    }
+
+    function saveAdminSettings(e) {
+      e.preventDefault();
+      state.settings.projectTitle = document.getElementById('set-projectTitle').value.trim() || 'ROAD TO ICIA 2027';
+      state.settings.brandTitle = document.getElementById('set-brandTitle').value.trim() || 'SDR Passport Online';
+      state.settings.bannerTh = document.getElementById('set-bannerTh').value.trim();
+      state.settings.bannerEn = document.getElementById('set-bannerEn').value.trim();
+      state.settings.adminId = normalizeId(document.getElementById('set-adminId').value) || 'ADMIN';
+      state.settings.adminPin = normalizePin(document.getElementById('set-adminPin').value) || '0000';
+      state.settings.googleScriptUrl = document.getElementById('set-scriptUrl').value.trim();
+      state.settings.driveRootFolderId = document.getElementById('set-driveFolderId').value.trim();
+      persistState(true);
+      render();
+      showToast('บันทึกการตั้งค่าระบบเรียบร้อยแล้ว!', 'success');
+    }
+
+    // =========================================================================
+    // 12. MAIN RENDER ENGINE & INITIALIZATION
+    // =========================================================================
+    function render() {
+      // อัปเดต Header
+      document.getElementById('header-brand-title').textContent = state.settings.brandTitle || 'SDR Passport Online';
+      const langLabel = state.lang === 'th' ? 'EN' : 'TH';
+      document.getElementById('lang-btn-mobile').textContent = langLabel;
+      document.getElementById('lang-btn-desktop').textContent = langLabel;
+
+      const roleBtns = {
+        student: { el: document.getElementById('role-btn-student'), text: t('roleStudent'), activeClass: 'bg-gold-500 text-navy-950 shadow-glowGold' },
+        mentor: { el: document.getElementById('role-btn-mentor'), text: t('roleMentor'), activeClass: 'bg-gold-500 text-navy-950 shadow-glowGold' },
+        admin: { el: document.getElementById('role-btn-admin'), text: t('roleAdmin'), activeClass: 'bg-purple-500 text-white shadow-lg' },
+      };
+
+      Object.keys(roleBtns).forEach(r => {
+        const cfg = roleBtns[r];
+        cfg.el.textContent = cfg.text;
+        cfg.el.className = `min-h-[38px] px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap ${
+          state.role === r ? cfg.activeClass : 'text-slate-300 hover:text-white'
+        }`;
+      });
+
+      // ซ่อน Mobile Student Bottom Nav ไว้ก่อน (จะเปิดเฉพาะตอนเป็นนักเรียนที่ล็อกอินแล้ว)
+      document.getElementById('mobile-student-nav').classList.add('hidden');
+
+      const root = document.getElementById('main-content');
+
+      if (state.role === 'student') {
+        if (!state.studentLoggedIn) {
+          root.innerHTML = renderLoginCard({
+            roleLabel: 'เข้าสู่ระบบนักเรียน',
+            badgeColor: 'bg-gold-darkBg border border-gold-darkBorder text-gold-400',
+            mascotVariant: 'student',
+            idLabel: 'รหัส SDR ประจำตัว',
+            idPlaceholder: 'เช่น IC-07-1',
+            formHandler: 'handleStudentLogin',
+            helperText: 'ใช้รหัส SDR และ PIN 4 หลักที่ได้รับจากผู้ดูแลระบบเพื่อเข้าสู่สมุดบันทึกและส่งกิจกรรม',
+          });
+        } else {
+          renderStudentView(root);
+        }
+      } else if (state.role === 'mentor') {
+        if (!state.mentorLoggedIn) {
+          root.innerHTML = renderLoginCard({
+            roleLabel: 'เข้าสู่ระบบผู้รับรอง (พี่เลี้ยง)',
+            badgeColor: 'bg-emeraldBadge-bg border border-emeraldBadge-border text-emeraldBadge-text',
+            mascotVariant: 'mentor',
+            idLabel: 'รหัสพี่เลี้ยง',
+            idPlaceholder: 'เช่น MEK01',
+            formHandler: 'handleMentorLogin',
+            helperText: 'เข้าสู่ระบบเพื่อตรวจสอบผลงานและประทับตรารับรองให้นักเรียนในทีมที่คุณดูแล',
+          });
+        } else {
+          renderMentorView(root);
+        }
+      } else {
+        if (!state.adminLoggedIn) {
+          root.innerHTML = renderLoginCard({
+            roleLabel: 'เข้าสู่ระบบผู้ดูแลระบบ (Admin)',
+            badgeColor: 'bg-purple-500/20 border border-purple-400/50 text-purple-200',
+            mascotVariant: 'night',
+            idLabel: 'รหัสผู้ดูแลระบบ',
+            idPlaceholder: 'ADMIN',
+            formHandler: 'handleAdminLogin',
+            helperText: 'จัดการบัญชีนักเรียน พี่เลี้ยง ทีม ด่านกิจกรรม แดชบอร์ดภาพรวม และฐานข้อมูล Google Sheets',
+          });
+        } else {
+          renderAdminView(root);
+        }
+      }
+    }
+
+    // Keyboard Support (ESC ปิด Modal / Lightbox)
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeLightbox();
+        closeModal();
+      }
+    });
+
+    // เริ่มทำงานทันทีเมื่อโหลดหน้าเว็บ
+    window.addEventListener('DOMContentLoaded', () => {
+      render();
+      // ซิงก์ข้อมูลเบื้องหลังโดยไม่ล้างช่องกรอกบนหน้าล็อกอิน
+      syncFromGoogleSheet(true, false).then((ok) => {
+        if (ok && (state.studentLoggedIn || state.mentorLoggedIn || state.adminLoggedIn)) {
+          render();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
